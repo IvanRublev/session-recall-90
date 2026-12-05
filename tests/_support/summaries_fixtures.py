@@ -1,6 +1,6 @@
 import json
 
-from harness import Env
+from harness import ON_HINT, Env
 from index_case import at, reply, user
 from test_daemon import DaemonCase
 
@@ -57,7 +57,7 @@ class SummaryCase(DaemonCase):
     def notice(self, **extra):
         out = self.env.run_hook("SessionStart", {}, **extra)
         self.assertEqual(out.returncode, 0)
-        return out.stdout
+        return out.stdout.removeprefix(ON_HINT + "\n")
 
     def stdin(self, call):
         return json.loads(call["stdin"])

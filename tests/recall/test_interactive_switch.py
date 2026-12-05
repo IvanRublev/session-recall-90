@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 import harness
+from harness import OFF_HINT, ON_HINT
 from test_daemon import wait_for
 from test_hook_delivery import DeliveryCase, RESULT
 from test_interactive import ASK
@@ -21,12 +22,9 @@ harness.use_fastembed()
 from session_recall.runtime import daemon  # noqa: E402
 from session_recall.recall import interactive  # noqa: E402
 
-OFF = (
-    "session-recall: interactive recall is off. /session-recall <query> still searches earlier sessions. "
-    "Turn it on with /session-recall interactive on."
-)
-ON = "session-recall: interactive recall is on."
-STATE_OFF = "session-recall: interactive recall is off."
+OFF = OFF_HINT + "\nTurn it on with /session-recall interactive on."
+ON = ON_HINT
+STATE_OFF = OFF_HINT
 NOTICE = (
     "session-recall: not set up yet. Run /reload-plugins, then /session-recall setup (downloads a 547 MB model from Hugging Face "
     "and indexes your past sessions by keyword)."

@@ -55,7 +55,9 @@ def main():
         os.nice(19)  # macOS starts it under `nice` and `taskpolicy -b`, Windows with IDLE_PRIORITY_CLASS
     loaded = model.load(threads=THREADS)
     duty = DutyCycle()
+    delay = float(os.environ.get("SESSION_RECALL_TEST_EMBED_DELAY", 0))  # test: a slow embedder
     for line in sys.stdin.buffer:
+        time.sleep(delay)
         rows = documents(loaded, json.loads(line)["texts"])
         sys.stdout.write(json.dumps({"vectors": base64.b64encode(rows.tobytes()).decode("ascii")}) + "\n")
         sys.stdout.flush()

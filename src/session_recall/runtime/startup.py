@@ -1,5 +1,7 @@
 """Single-daemon start-up: the lock that allows one daemon per data folder, and the clean-up of what a killed daemon left."""
 
+import json
+import os
 import shutil
 import sys
 import time
@@ -10,6 +12,7 @@ from ..core.paths import data_dir
 from . import ipc
 
 LOCK_WAIT = 10
+RECORD_WIDTH = 128
 
 
 def _lock(handle):
@@ -27,14 +30,19 @@ def _lock(handle):
 def acquire_lock():
     """The open lock file, held until the process ends; None when a daemon of this version already runs.
 
-    A daemon of another version is on its way out (a hook told it to exit), so wait for its lock.
+    A daemon of another version is on its way out (a caller told it to exit or ends it), so wait for its lock.
+    The holder writes its process id and version to the file for the caller that has to end it.
     """
     data_dir().mkdir(parents=True, exist_ok=True)
-    handle = open(str(data_dir() / "daemon.lock"), "a+")
+    handle = os.fdopen(os.open(str(data_dir() / "daemon.lock"), os.O_RDWR | os.O_CREAT, 0o644), "r+")
     deadline = time.time() + LOCK_WAIT
     while True:
         try:
             _lock(handle)
+            # one write of a fixed width, so a reader never sees a pid without its version nor a rest of an older record
+            handle.seek(0)
+            handle.write(json.dumps({"pid": os.getpid(), "version": ipc.version()}).ljust(RECORD_WIDTH))
+            handle.flush()
             return handle
         except OSError:
             if time.time() > deadline or ipc._running_version() == ipc.version():

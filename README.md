@@ -60,9 +60,9 @@ The index is local. Embeddings run on your machine, and the remote calls are Hai
 
 **Interactive mode** runs in the background while you work, so typing is never blocked. When an earlier session answers your prompt, Claude receives it in the same turn. When nothing is relevant, Claude receives nothing. A newer prompt cancels the search still running for the older one. 
 
-Switch it off with `/session-recall interactive off` when hints from other projects distract you, and back on with `/session-recall interactive on`; explicit search and indexing keep working.
+Switch it off with `/session-recall interactive off` when hints from other projects distract you, and back on with `/session-recall interactive on`; explicit search and indexing keep working. Claude is told whether interactive recall is on when a session starts and each time you switch it. While it is off, Claude runs `/session-recall` by itself when you ask about an earlier session; while it is on, the matching sessions already arrive in the chat.
 
-**Explicit mode** is for when you want to find the answer explicitly. Run `/session-recall <query>` and Claude answers from the earlier sessions that match your query, with their dates and excerpts. Subagents can run it too, so the main conversation can send several of them to look up different earlier topics at the same time.
+**Explicit mode** is for when you want to find the answer explicitly. Run `/session-recall <query>` and Claude answers from the earlier sessions that match your query, with their dates and excerpts. A search you type this way turns search mode on: Claude keeps running the search for your following messages about earlier sessions, in either interactive state, until you tell it to stop ("stop searching sessions"). `/clear` ends search mode too. Subagents can run it too, so the main conversation can send several of them to look up different earlier topics at the same time.
 
 Both modes use one path: hybrid ranking picks candidate sessions, then Claude Haiku judges which prompts in them answer the question. They differ in the trigger and the number of candidates for an answer.
 
@@ -239,12 +239,13 @@ budget for the whole script. (Ctrl+O for full matches)
 ```
 > /session-recall interactive off
 
-session-recall: interactive recall is off. /session-recall <query> still searches earlier sessions. Turn it on with /session-recall interactive on.
+session-recall: interactive recall is off. Earlier sessions do not arrive in the chat; when the user asks about an earlier session, run /session-recall <query>.
+Turn it on with /session-recall interactive on.
 
 
 > /session-recall interactive on
 
-session-recall: interactive recall is on.
+session-recall: interactive recall is on. Earlier sessions arrive in the chat by themselves; when the user asks about an earlier session, answer from them and do not start /session-recall yourself. When the user types /session-recall, run it.
 ```
 
 ### Pause and resume background indexing

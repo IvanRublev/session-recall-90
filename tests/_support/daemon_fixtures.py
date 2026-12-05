@@ -5,7 +5,7 @@ import subprocess
 import time
 
 import test_mirror_index as base
-from harness import REPO
+from harness import OFF_HINT, ON_HINT, REPO
 
 SRC = str(REPO / "src")
 VERSION = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())["version"]
@@ -31,13 +31,15 @@ class DaemonCase(base.IndexCase):
         )
 
     def ask(self, op="version", **extra):
-        """The daemon's reply to `op`, or None when no daemon answers."""
-        out = self.run_py("from session_recall.runtime import ipc; print(ipc.call(%r))" % op, **extra)
+        """The daemon's reply to `op` (`exit` forced, as `index off` sends it), or None when no daemon answers."""
+        args = "force=True" if op == "exit" else ""
+        out = self.run_py("from session_recall.runtime import ipc; print(ipc.call(%r, %s))" % (op, args), **extra)
         return eval(out.stdout) if out.returncode == 0 else None
 
     def hook(self, **extra):
         out = self.env.run_hook("SessionStart", {}, **extra)
-        self.assertEqual((out.returncode, out.stdout), (0, ""))
+        self.assertEqual(out.returncode, 0)
+        self.assertIn(out.stdout, (ON_HINT + "\n", OFF_HINT + "\n"))
 
     def start(self, **extra):
         self.hook(**extra)

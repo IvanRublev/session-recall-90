@@ -61,7 +61,9 @@ class Daemon(ServingMixin, IndexingMixin, EmbeddingMixin, RecallMixin, SummaryMi
         if op == "version":
             return {"version": ipc.version(), "pid": os.getpid()}
         if op == "exit":
-            self.stop.set()
+            # a daemon stops for a higher version, or for `force` (`index off`); an older plugin's call leaves it running
+            if request.get("force") or ipc.higher(request.get("version"), ipc.version()):
+                self.stop.set()
             return {"ok": True}
         self.last_query = time.monotonic()
         try:

@@ -19,6 +19,15 @@ NOTICE = (
     "session-recall: not set up yet. Run /reload-plugins, then /session-recall setup "
     "(downloads a 547 MB model from Hugging Face and indexes your past sessions by keyword)."
 )
+ON_HINT = (
+    "session-recall: interactive recall is on. Earlier sessions arrive in the chat by themselves; "
+    "when the user asks about an earlier session, answer from them and do not start /session-recall yourself. "
+    "When the user types /session-recall, run it."
+)
+OFF_HINT = (
+    "session-recall: interactive recall is off. Earlier sessions do not arrive in the chat; "
+    "when the user asks about an earlier session, run /session-recall <query>."
+)
 
 
 class Env:

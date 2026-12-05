@@ -28,3 +28,7 @@
 - [x] [26](issues/26-test-runner-prints-each-file-as-it-finishes.md) Test runner prints each file's result as it finishes
 - [x] [27](issues/27-status-shows-index-queue-and-time-left.md) Status shows the index queue and an estimated time until it is empty
 - [x] [28](issues/28-daemon-exit-removes-only-its-own-files.md) Daemon exit removes only the files it created
+- [x] [29](issues/29-update-replaces-the-running-daemon-of-the-old-version.md) A plugin update replaces the running daemon of the old version
+- [x] [30](issues/30-daemon-answers-skill-commands-under-index-load.md) The daemon answers skill commands while five sessions wait in the index queue; a silent daemon is restarted after 5 seconds
+- [x] [31](issues/31-agent-knows-the-interactive-recall-state-and-searches-when-it-is-off.md) The agent knows the interactive recall state and searches earlier sessions on its own when it is off
+- [x] [32](issues/32-agent-keeps-searching-earlier-sessions-after-a-user-search.md) The agent keeps searching earlier sessions after the user starts a search

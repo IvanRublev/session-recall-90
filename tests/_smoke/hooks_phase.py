@@ -12,7 +12,11 @@ def start_daemon():
     """Runs the SessionStart wrapper until a daemon answers: one that is still shutting down can hold the lock for a moment."""
     for _ in range(6):
         started = hook("SessionStart", {"source": "startup"})
-        check((started.returncode, started.stdout) == (0, ""), "SessionStart prints nothing", shown(started))
+        check(
+            started.returncode == 0 and started.stdout.startswith("session-recall: interactive recall is on."),
+            "SessionStart prints the interactive recall hint",
+            shown(started),
+        )
         reply = wait_for("a daemon answers", ask, seconds=10, fatal=False)
         if reply:
             return reply

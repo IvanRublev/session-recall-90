@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from harness import NOTICE
+from harness import NOTICE, ON_HINT
 from model_server import CONTENTS, manifest
 from setup_fixtures import SetupCase, summary
 from test_daemon import wait_for
@@ -45,11 +45,11 @@ class FullRunTest(SetupCase):
         found = self.env.run_skill("ident29")
         self.assertIn("[s029]", found.stdout)
 
-    def test_after_setup_session_start_stays_quiet_and_starts_the_daemon(self):
+    def test_after_setup_session_start_prints_only_the_hint_and_starts_the_daemon(self):
         self.sessions(3)
         self.assertEqual(self.setup_run().returncode, 0)
         out = self.env.run_hook("SessionStart", {})
-        self.assertEqual((out.returncode, out.stdout), (0, ""))
+        self.assertEqual((out.returncode, out.stdout), (0, ON_HINT + "\n"))
         wait_for(lambda: (self.env.data / "daemon.pid").exists())
 
     def test_a_rerun_skips_every_step_already_done(self):

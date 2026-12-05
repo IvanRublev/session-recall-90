@@ -104,11 +104,12 @@ class IndexingMixin:
 
     def stop_hook(self, sid):
         """The Stop hook's request: index the session's new messages, then queue their embedding ahead of the rest."""
+        ended = time.time()  # the turn ended now; a prompt typed during the indexing below starts a later turn
         with self.busy():
             try:
                 with workers.Pool(1, low=True) as pool:
                     self.index_low(sid, pool, pool.duty(), front=True)
-                self.stopped[sid] = time.time()
+                self.stopped[sid] = ended
             except indexer.SessionNotFound:
                 return {"ok": False}
         return {"ok": True}

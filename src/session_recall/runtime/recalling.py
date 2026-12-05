@@ -17,6 +17,8 @@ class RecallMixin:
             return {"ok": False}
         with self.recalling:
             if prompt_id and self.last_prompt.get(sid) == prompt_id:
+                if sid not in self.searches:  # the hook's marker for the repeat has no search behind it
+                    (data_dir() / "pending" / (sid + ".running")).unlink(missing_ok=True)
                 return {"ok": True}  # the same prompt again
             self.last_prompt[sid] = prompt_id
             try:

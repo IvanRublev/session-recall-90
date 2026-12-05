@@ -120,7 +120,7 @@ def ask(op="version"):
             "-s",
             "-c",
             "import sys; sys.path.insert(0, %r)\nimport json\nfrom session_recall.runtime import ipc\n"
-            "print(json.dumps(ipc.call(%r)))" % (str(REPO / "src"), op),
+            "print(json.dumps(ipc.call(%r%s)))" % (str(REPO / "src"), op, ", force=True" if op == "exit" else ""),
         ]
     )
     return json.loads(done.stdout) if done.returncode == 0 and done.stdout.strip() else None

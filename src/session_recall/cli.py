@@ -6,6 +6,7 @@ import time
 
 from .runtime import ipc
 from .stats import usage
+from .core import hints
 from .core.paths import data_dir, index_marker, interactive_marker
 from .core.progress import Status
 
@@ -23,15 +24,13 @@ def interactive(argv):
         for pattern in ("*.json", "*.running"):
             for path in pending.glob(pattern):
                 path.unlink(missing_ok=True)
-        print(
-            "session-recall: interactive recall is off. /session-recall <query> still searches earlier sessions. "
-            "Turn it on with /session-recall interactive on."
-        )
+        print(hints.OFF)
+        print("Turn it on with /session-recall interactive on.")
     elif argv == ["on"]:
         marker.unlink(missing_ok=True)
-        print("session-recall: interactive recall is on.")
+        print(hints.ON)
     elif argv in ([], ["status"]):
-        print("session-recall: interactive recall is %s." % ("off" if marker.exists() else "on"))
+        print(hints.current())
     else:
         print("Usage: /session-recall interactive [on|off|status]")
         return 1
@@ -45,7 +44,7 @@ def index_switch(word):
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.touch()
         try:
-            ipc.call("exit", timeout=2)
+            ipc.call("exit", timeout=2, force=True)
         except (OSError, ValueError):
             pass
         print(

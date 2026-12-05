@@ -1,8 +1,13 @@
 ---
 name: session-recall
-version: 0.1.3
-description: Search and manage the recall index of earlier Claude Code sessions. Use for /session-recall.
+version: 0.1.7
+description: Search and manage the recall index of earlier Claude Code sessions. Use for /session-recall, and when the user asks what was discussed, decided, tried or changed in an earlier session or conversation, for example "did we already…", "last week we…", "find the session where…". Start it by yourself only while the last session-recall hint you saw says interactive recall is off, or after a search the user typed; after the hint that says it is on, earlier sessions arrive in the chat by themselves. A query the user types as /session-recall QUERY searches in both states, and the agent keeps searching for the following messages about earlier sessions until the user says to stop. It indexes the session transcripts under `~/.claude/projects/` and stores the index locally in `~/.claude/session-recall`; a search sends session summaries and typed prompts to Claude Haiku through the user's Claude subscription.
+metadata:
+  author: Ivan Rublev
+  tags: [session-search, recall, claude-code]
 ---
+
+# Session recall
 
 Run this command with the Bash tool exactly as written, with its `timeout` parameter set to 600000 (a search can wait on Haiku for minutes and shows its progress as it goes). The arguments go in through the quoted heredoc, so a question with `?`, `#`, quotes or parentheses reaches the script as typed:
 
@@ -13,6 +18,8 @@ SESSION_RECALL_ARGS
 ```
 
 For a search, the full match block stays in the collapsed tool output (Ctrl+O expands it). Reply in chat with one line per session, `<prompt date time> · <project> · <one-line description> (jsonl L<c>-<d>)`, then the answer to the question, ending with `(Ctrl+O for full matches)`. Show the output of any other command verbatim. `interactive off`, `interactive on` and `interactive status` (or `interactive` alone) switch interactive recall off and on and print its state. `index off`, `index on` and `index status` stop the daemon and keep it stopped, resume it, and print the state.
+
+After a search the user typed as /session-recall <query>, search mode is on. For each following user message that is about earlier sessions or follows up on this search, run this skill yourself with a query taken from the message, whatever the interactive recall hint says, until the user tells you to stop. A later interactive recall hint does not end the mode. When the user tells you to stop, answer without the skill; the mode is over. Tell the user in one line when search mode starts and that saying "stop" ends it. A message qualifies only when it asks what was discussed, decided, tried or changed in an earlier session or conversation, or follows up on the last search result. A message about the current work, such as "fix the failing test" or "rename this function", does not qualify, even when it contains a word like "earlier" or "before".
 
 For `setup`, run the same command, with `setup` in place of `-` and no heredoc, in the background (Bash `run_in_background`) with its full output going to a log file and the environment variable `SESSION_RECALL_SETUP_STATUS` naming a short status file, for example `SESSION_RECALL_SETUP_STATUS="${TMPDIR:-/tmp}/session-recall-setup.status" bash "${CLAUDE_PLUGIN_ROOT}/scripts/skill.sh" setup > "${TMPDIR:-/tmp}/session-recall-setup.log" 2>&1`. Right after it, start a Monitor on the status file with the command `prev=; while :; do s=$(cksum < <file>); [ "$s" != "$prev" ] && echo "progress update"; prev=$s; sleep 10; done` and `timeout_ms` 1800000 (30 minutes). Print nothing of your own while setup runs. A Monitor event carries no content (`progress update`): it only marks that the status file changed since the last event, at most one every 10 seconds. The status file holds one line per step or message and, last, the latest progress bar line (a line with `━` or `╸` in it, after the step it belongs to, such as `2/5 ━━╸─── 10% · …`), with an empty line between every two lines. On each event read the status file (the Read tool) and print, unchanged and with no comment: every line that is not an empty line or a bar line and that you have not printed yet, in order, then the last line when it is a bar line different from the last bar line you printed. Put one empty line between every two lines you print. Stop the Monitor after you print a line starting with `Setup finished` or `Setup stopped`. When the user asks for details, read the log file.
 

@@ -1,11 +1,19 @@
 import json
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
 
 from harness import NOTICE, REPO
 from plugin_case import EVENTS, HarnessCase, all_hooks
+
+SEARCH_MODE = (
+    "After a search the user typed as /session-recall <query>, search mode is on. For each following user message "
+    "that is about earlier sessions or follows up on this search, run this skill yourself with a query taken from "
+    "the message, whatever the interactive recall hint says, until the user tells you to stop. A later interactive "
+    "recall hint does not end the mode. When the user tells you to stop, answer without the skill; the mode is over."
+)
 
 
 class ManifestTest(HarnessCase):
@@ -14,6 +22,15 @@ class ManifestTest(HarnessCase):
         self.assertEqual(manifest["hooks"], "./hooks/hooks.json")
         skill = (REPO / manifest["skills"] / "session-recall" / "SKILL.md").read_text()
         self.assertIn("name: session-recall", skill)
+        description = re.search(r"^description: (.*)$", skill, re.M).group(1)
+        self.assertIn("interactive recall is off", description)
+        self.assertRegex(description, r'"did we already')
+        body = skill.split("\n---\n", 1)[1]
+        self.assertEqual(len(re.findall("interactive status", body)), 1)
+        self.assertIn("`interactive status` (or `interactive` alone) switch", body)
+        self.assertEqual(re.search(r"^version: (.*)$", skill, re.M).group(1), manifest["version"])
+        self.assertRegex(description, r"keeps searching.*until the user says to stop")
+        self.assertEqual(body.count(SEARCH_MODE), 1)
         commands = self.env.hook_commands()
         self.assertEqual(sorted(commands), sorted(EVENTS))
         self.assertEqual(sorted(a for _, a in commands["Stop"]), [False, True])

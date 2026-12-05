@@ -5,9 +5,9 @@ import os
 import sys
 import time
 
-from .core import haiku
+from .core import haiku, hints
 from .runtime import ipc
-from .core.paths import data_dir
+from .core.paths import data_dir, index_marker
 
 MIN_WORDS = 5
 STOP_WAIT = 15  # seconds the sync Stop hook waits for a search in flight (hook timeout 20)
@@ -83,22 +83,26 @@ def _stop_sync(sid, payload):
 
 
 def _user_prompt_submit(sid, payload):
-    """True when the prompt was handed to the daemon, which makes it the hook's last act."""
+    """True when the prompt was handed to the background helper, which makes it the hook's last act."""
     result = claim(sid, "prompt")  # a result the tool-call and Stop hooks missed, before the gates
     if result:
         deliver("UserPromptSubmit", result["text"].replace(', for "', ', for your previous question: "', 1))
     if not typed(payload):
         return False
-    if ipc.ensure(wait=False):  # else the daemon starts and this prompt gets no recall
-        ipc.call("recall", sid=sid, prompt=payload["prompt"], prompt_id=payload.get("prompt_id"))
+    marker = _pending(
+        sid, ".running"
+    )  # the sync Stop hook waits for a search in flight before the daemon has the prompt
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text("")
+    ipc.in_background(
+        "recall", marker=str(marker), sid=sid, prompt=payload["prompt"], prompt_id=payload.get("prompt_id")
+    )
     return True
 
 
 def _stop_async(sid):
-    """True when the daemon was told to index the new messages, which makes it the hook's last act."""
-    if not ipc.ensure(wait=True):
-        return False
-    ipc.call("stop", timeout=25, sid=sid)  # the daemon indexes the new messages and queues their embedding
+    """True when the helper was started, which makes it the hook's last act."""
+    ipc.in_background("stop", timeout=25, sid=sid)  # the daemon indexes the new messages and queues their embedding
     return True
 
 
@@ -109,9 +113,12 @@ def main(argv):
         payload = {}
     event = argv[0] if argv else None
     if event == "session-start":
+        print(hints.current())
         notice = haiku.notice()
         if notice:
             print("session-recall: " + notice)
+        if index_marker().exists():
+            return
     sid = payload.get("session_id") if isinstance(payload, dict) else None
     if event == "pre-tool-use":
         return _pre_tool_use(sid, payload)
@@ -122,7 +129,7 @@ def main(argv):
             return
         if event == "stop-async" and _stop_async(sid):
             return
-    ipc.ensure(wait=False)  # a daemon that is down or of another version starts; nothing is injected this turn
+    ipc.in_background()  # a daemon that is down, stuck or of another version is started; nothing is injected this turn
 
 
 if __name__ == "__main__":

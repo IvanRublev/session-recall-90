@@ -95,7 +95,7 @@ class OffTest(IndexSwitchCase):
         self.log = self.count_python()
 
     def test_every_hook_event_starts_no_python_and_no_daemon(self):
-        for event in ("SessionStart", "UserPromptSubmit", "PreToolUse"):
+        for event in ("UserPromptSubmit", "PreToolUse"):
             self.assertEqual(
                 self.env.run_hook(event, {"session_id": "cur", "prompt": "a b c d e f g"}, **FAKE).stdout, ""
             )

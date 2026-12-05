@@ -12,8 +12,8 @@ if ! set_up; then
   exit 0
 fi
 
-# Indexing off: no event starts Python or the daemon.
-[ -f "$DATA/index.off" ] && exit 0
+# Indexing off: only session-start runs Python, for the interactive hint; no event starts the daemon.
+[ -f "$DATA/index.off" ] && [ "$event" != session-start ] && exit 0
 
 # Interactive recall off: its three events start no Python; indexing (stop-async) and session-start run as before.
 case $event in

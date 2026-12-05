@@ -7,7 +7,7 @@ import signal
 import subprocess
 import unittest
 
-from harness import NOTICE
+from harness import NOTICE, ON_HINT
 from setup_fixtures import SetupCase, start, summary
 from test_daemon import wait_for
 
@@ -83,7 +83,7 @@ class StopTest(SetupCase):
         try:
             self.assertTrue((self.env.data / "setup.json").exists())
             self.assertTrue(self.status().startswith("sessions indexed:"))
-            self.assertEqual(self.env.run_hook("SessionStart").stdout, "")
+            self.assertEqual(self.env.run_hook("SessionStart").stdout, ON_HINT + "\n")
         finally:
             proc.send_signal(signal.SIGTERM)
             proc.stdout.read()

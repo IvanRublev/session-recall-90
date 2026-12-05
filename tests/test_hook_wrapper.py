@@ -5,11 +5,13 @@ import os
 import shutil
 import stat
 import subprocess
+import time
 import unittest
 from pathlib import Path
 
-from harness import NOTICE, REPO
+from harness import NOTICE, OFF_HINT, ON_HINT, REPO
 from plugin_case import HarnessCase, all_hooks
+from test_daemon import DaemonCase
 
 
 class WrapperTest(HarnessCase):
@@ -74,6 +76,30 @@ class WrapperTest(HarnessCase):
 
     def test_missing_wrapper_gives_exit_0_and_no_stderr(self):
         self.assert_silent(self.env.run_hook("Stop", CLAUDE_PLUGIN_ROOT="/nonexistent/x/9.9.9"))
+
+
+class SessionStartHintTest(DaemonCase):
+    """SessionStart prints the interactive recall hint as a line of its own, also with indexing off (ticket 31)."""
+
+    def hint_lines(self):
+        return self.env.run_hook("SessionStart", {}).stdout.splitlines()
+
+    def test_the_marker_gives_the_off_hint_and_no_marker_the_on_hint(self):
+        self.assertIn(ON_HINT, self.hint_lines())
+        (self.env.data / "interactive.off").touch()
+        self.assertIn(OFF_HINT, self.hint_lines())
+
+    def test_with_indexing_off_the_hint_prints_and_no_daemon_starts(self):
+        (self.env.data / "index.off").touch()
+        self.assertIn(ON_HINT, self.hint_lines())
+        (self.env.data / "interactive.off").touch()
+        self.assertIn(OFF_HINT, self.hint_lines())
+        time.sleep(1)  # a daemon would need a moment to show up in the process list
+        self.assertEqual(self.daemons(), [])
+
+    def test_before_setup_only_the_notice_prints(self):
+        (self.env.data / "setup.json").unlink()
+        self.assertEqual(self.hint_lines(), [NOTICE])
 
 
 class BashAndRootTest(HarnessCase):
