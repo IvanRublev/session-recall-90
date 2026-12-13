@@ -48,7 +48,7 @@ class WrapperTest(HarnessCase):
 
     def test_real_venv_python_runs_the_hook_script_with_stdin(self):
         root = Path(self.env.data.parent) / "root"
-        shutil.copytree(REPO / "scripts", root / "scripts")
+        shutil.copytree(REPO / "plugin" / "scripts", root / "scripts")
         (root / "src" / "session_recall").mkdir(parents=True)
         marker = self.env.data / "marker"
         (root / "src" / "session_recall" / "hook.py").write_text(

@@ -18,9 +18,10 @@ SEARCH_MODE = (
 
 class ManifestTest(HarnessCase):
     def test_manifest_names_skill_and_hooks_and_all_hooks_registered(self):
-        manifest = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())
-        self.assertEqual(manifest["hooks"], "./hooks/hooks.json")
-        skill = (REPO / manifest["skills"] / "session-recall" / "SKILL.md").read_text()
+        manifest = json.loads((REPO / "plugin" / ".claude-plugin" / "plugin.json").read_text())
+        self.assertNotIn("hooks", manifest)  # hooks/hooks.json is loaded by default; listing it is a duplicate
+        self.assertTrue((REPO / "plugin" / "hooks" / "hooks.json").is_file())
+        skill = (REPO / "plugin" / manifest["skills"] / "session-recall" / "SKILL.md").read_text()
         self.assertIn("name: session-recall", skill)
         description = re.search(r"^description: (.*)$", skill, re.M).group(1)
         self.assertIn("interactive recall is off", description)

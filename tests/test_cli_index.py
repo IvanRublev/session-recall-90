@@ -86,7 +86,7 @@ class FlagTest(unittest.TestCase):
 
 class SkillTest(unittest.TestCase):
     def test_the_skill_asks_the_load_then_whether_to_monitor(self):
-        text = (harness.REPO / "skills" / "session-recall" / "SKILL.md").read_text()
+        text = (harness.REPO / "plugin" / "skills" / "session-recall" / "SKILL.md").read_text()
         step = text[text.index("For `index` with") :]
         for want in (
             "`30% load`",

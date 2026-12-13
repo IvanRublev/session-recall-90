@@ -49,7 +49,7 @@ def summary(text):
 def start(env, extra):
     """Starts setup in its own process group and returns it after its first progress line."""
     proc = subprocess.Popen(
-        ["bash", str(REPO / "scripts" / "skill.sh"), "setup"],
+        ["bash", str(REPO / "plugin" / "scripts" / "skill.sh"), "setup"],
         env=env.env(**extra),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

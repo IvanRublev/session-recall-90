@@ -7,8 +7,8 @@ import time
 import test_mirror_index as base
 from harness import OFF_HINT, ON_HINT, REPO
 
-SRC = str(REPO / "src")
-VERSION = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())["version"]
+SRC = str(REPO / "plugin" / "src")
+VERSION = json.loads((REPO / "plugin" / ".claude-plugin" / "plugin.json").read_text())["version"]
 
 
 def wait_for(condition, seconds=20):

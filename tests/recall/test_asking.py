@@ -56,7 +56,7 @@ class FailureTest(ExplicitCase):
         reset = int(time.time()) + 5
         self.fake.usage_limit(reset)
         proc = subprocess.Popen(
-            ["bash", str(REPO / "scripts" / "skill.sh"), "quartz"],
+            ["bash", str(REPO / "plugin" / "scripts" / "skill.sh"), "quartz"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

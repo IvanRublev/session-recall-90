@@ -16,7 +16,7 @@ from usage_ledger import USAGE, ledger
 
 harness.use_tantivy()
 
-from session_recall.runtime import recall_log  # noqa: E402
+from session_recall.runtime.daemon import recall_log  # noqa: E402
 
 
 class IndexLedgerTest(SummaryCase):

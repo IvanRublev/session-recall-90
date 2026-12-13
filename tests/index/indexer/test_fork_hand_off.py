@@ -116,7 +116,7 @@ class DeletionTest(HandOffCase):
         self.give_aaa_vectors()
         original.unlink()
         code = "from session_recall.index import indexer; indexer.remove_session('aaa')"
-        paths = [str(harness.REPO / "src"), str(harness._tantivy_dir()), str(harness._fastembed_dir())]
+        paths = [str(harness.REPO / "plugin" / "src"), str(harness._tantivy_dir()), str(harness._fastembed_dir())]
         killed = subprocess.run(
             [sys.executable, "-c", code],
             env=dict(os.environ, PYTHONPATH=os.pathsep.join(paths), SESSION_RECALL_TEST_CRASH="before-meta"),

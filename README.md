@@ -1,15 +1,16 @@
 <div align="center">
  
-  <img src="assets/logo.png" alt="session-recall-90 logo: the Claude Code mascot in the Rekall memory chair" width="128" height="128" />
-  <h1>session-recall-90</h1>
+<img src="plugin/assets/logo.png" alt="session-recall-90 logo: the Claude Code mascot in the Rekall memory chair" width="128" height="128" />
+<h1>session-recall-90</h1>
 
-  <p>
-    A Claude Code plugin that finds your past relevant sessions and shows Claude the parts that answer your question.
-  </p>
-
+<p>
+  A Claude Code plugin that finds your past relevant sessions and shows Claude the parts that answer your question.
+</p>
 
 <p>
   <a href="https://code.claude.com/docs/en/skills"><img src="https://img.shields.io/badge/Claude_Code-plugin_%26_agent_skill-D97757?logo=claude&logoColor=white" alt="Claude Code plugin and agent skill" /></a>
+  <a href="https://github.com/IvanRublev/session-recall-90/actions/workflows/skill-scan.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FIvanRublev%2Fsession-recall-90%2Fbadges%2Fskillspector.json" alt="SkillSpector recommendation" /></a>
+  <a href="https://github.com/IvanRublev/session-recall-90/actions/workflows/skill-scan.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FIvanRublev%2Fsession-recall-90%2Fbadges%2Fskillevaluator.json" alt="SkillEvaluator quality grade" /></a>
   <a href="https://github.com/IvanRublev/session-recall-90/blob/master/LICENSE"><img src="https://img.shields.io/github/license/IvanRublev/session-recall-90.svg" alt="license" /></a>
   <a href="AGENTS.md#development"><img src="https://img.shields.io/badge/development-TDD-brightgreen" alt="developed test-first (TDD)" /></a>
 </p>
@@ -146,12 +147,15 @@ The candidates are the top sessions by `final(s)`.
 
 Ranking only picks candidates. Which part of a candidate answers the question is decided by Claude Haiku, reading the session as a tree: the session summary on top, one node per typed prompt below it. A node is your prompt plus a short summary of what Claude did in reply. With 3 candidates or fewer (the interactive hint) Haiku reads the nodes of all of them in one pass; with more candidates up to 30 (explicit search) it works in two levels: first the session summaries pick the sessions, then it reads the nodes of the picked ones.
 
-Example query: `/session-recall how did we optimize my LinkedIn profile?`
+Example query:
 
 ```
-QUERY -> hybrid ranking -> top 30 sessions
-                                |
-                                v
+QUERY  /session-recall how did we optimize my LinkedIn profile?
+  |
+  v
+hybrid ranking -> top 30 sessions
+                       |
+                       v
  LEVEL 1  Haiku reads one summary per session, and keeps the ones likely having the answer
           keep -> s7 "LinkedIn profile rewrite", s12 "CV layout"   2 of 30
           drop -> the other 28
@@ -165,6 +169,11 @@ QUERY -> hybrid ranking -> top 30 sessions
           |- n4  "thanks"                                       no
           |- n5  "optimize About section" -> full rewrite       YES
           `- n6  "now the experience bullets" -> bullets        YES
+
+          session s12
+          |- n1  "two-column CV template" -> LaTeX layout       no
+          |- n2  "fix the margins" -> spacing tweaks            no
+          `- n3  "export to PDF" -> build command               no
                                                                 |
                                                                 v
  RESULT   pointer = session file + line range + question excerpt + answer excerpt
@@ -343,7 +352,9 @@ session-recall reads your session files and keeps its index in `~/.claude/sessio
 
 ## Contributing
 
-Contributions are welcome. Open an issue first for larger changes. The design is in [docs/session-recall-design.md](docs/session-recall-design.md) and the requirements are in [docs/session-recall-spec.md](docs/session-recall-spec.md). The Development section in [AGENTS.md](AGENTS.md) explains how to set up and run the tests.
+Contributions are welcome. Open an issue first for larger changes. The design is in [docs/session-recall-design.md](docs/session-recall-design.md) and the requirements are in [docs/session-recall-spec.md](docs/session-recall-spec.md). The Development section in [AGENTS.md](AGENTS.md) explains how to set up and run the tests and evals.
+
+The repository is spec-as-source: the tickets in [.scratch/session-recall/issues/](.scratch/session-recall/issues/) describe the behavior, and the code is built from them. Every change starts from a ticket in `.scratch`: write or update the ticket first, then change the code and tests to match it.
 
 ## License
 

@@ -66,7 +66,7 @@ def env(**extra):
         SESSION_RECALL_DATA=posix(DATA),
         CLAUDE_CONFIG_DIR=posix(CONFIG),
         CLAUDE_CODE_ENTRYPOINT="cli",
-        CLAUDE_PLUGIN_ROOT=posix(REPO),
+        CLAUDE_PLUGIN_ROOT=posix(REPO / "plugin"),
         FAKE_CLAUDE_SCRIPT=posix(REPO / "tests" / "_support" / "fake_claude.py"),
         FAKE_CLAUDE_STATE=posix(STATE),
         PATH=os.pathsep.join([str(BIN), base.get("PATH", "")]),
@@ -86,12 +86,12 @@ def shown(done):
 
 
 def skill(*args, **extra):
-    return run([bash_exe(), posix(REPO / "scripts" / "skill.sh"), *args], **extra)
+    return run([bash_exe(), posix(REPO / "plugin" / "scripts" / "skill.sh"), *args], **extra)
 
 
 def hook_commands():
     """{event: [command, ...]} from hooks/hooks.json."""
-    hooks = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    hooks = json.loads((REPO / "plugin" / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     return {event: [h["command"] for group in groups for h in group["hooks"]] for event, groups in hooks.items()}
 
 
@@ -120,7 +120,8 @@ def ask(op="version"):
             "-s",
             "-c",
             "import sys; sys.path.insert(0, %r)\nimport json\nfrom session_recall.runtime import ipc\n"
-            "print(json.dumps(ipc.call(%r%s)))" % (str(REPO / "src"), op, ", force=True" if op == "exit" else ""),
+            "print(json.dumps(ipc.call(%r%s)))"
+            % (str(REPO / "plugin" / "src"), op, ", force=True" if op == "exit" else ""),
         ]
     )
     return json.loads(done.stdout) if done.returncode == 0 and done.stdout.strip() else None

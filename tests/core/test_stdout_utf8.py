@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parents[2] / "src"
+SRC = Path(__file__).resolve().parents[2] / "plugin" / "src"
 
 
 class StdoutUtf8Test(unittest.TestCase):

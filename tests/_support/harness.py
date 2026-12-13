@@ -77,7 +77,7 @@ class Env:
             CLAUDE_CONFIG_DIR=str(self.claude_dir),
             SESSION_RECALL_DATA=str(self.data),
             CLAUDE_CODE_ENTRYPOINT=self.entrypoint,
-            CLAUDE_PLUGIN_ROOT=str(REPO),
+            CLAUDE_PLUGIN_ROOT=str(REPO / "plugin"),
             PATH=os.pathsep.join([str(self.fake_claude.bin), base.get("PATH", "")]),
         )
         base.update(extra)
@@ -107,7 +107,7 @@ class Env:
                     "install",
                     "--only-binary=:all:",
                     "-r",
-                    str(REPO / "requirements.txt"),
+                    str(REPO / "plugin" / "requirements.txt"),
                 ],
                 check=True,
             )
@@ -115,7 +115,7 @@ class Env:
 
     def hook_commands(self):
         """{event: [(command, is_async), ...]} from hooks/hooks.json."""
-        hooks = json.loads((REPO / "hooks" / "hooks.json").read_text())["hooks"]
+        hooks = json.loads((REPO / "plugin" / "hooks" / "hooks.json").read_text())["hooks"]
         return {
             event: [(h["command"], h.get("async", False)) for group in groups for h in group["hooks"]]
             for event, groups in hooks.items()
@@ -133,7 +133,7 @@ class Env:
 
     def run_skill(self, *args, **extra_env):
         return subprocess.run(
-            ["bash", str(REPO / "scripts" / "skill.sh"), *args],
+            ["bash", str(REPO / "plugin" / "scripts" / "skill.sh"), *args],
             capture_output=True,
             text=True,
             env=self.env(**extra_env),
@@ -151,4 +151,4 @@ class Env:
         )
 
 
-sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "plugin" / "src"))

@@ -25,12 +25,12 @@ EVENTS = ["SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"]
 
 class ManifestTest(unittest.TestCase):
     def test_the_manifest_points_at_the_skill_folder_the_way_npx_skills_add_reads_it(self):
-        manifest = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())
+        manifest = json.loads((REPO / "plugin" / ".claude-plugin" / "plugin.json").read_text())
         paths = manifest["skills"] if isinstance(manifest["skills"], list) else [manifest["skills"]]
         found = []
         for path in paths:
             self.assertTrue(path.startswith("./") and ".." not in Path(path).parts, path)
-            for skill in sorted((REPO / path).iterdir()):
+            for skill in sorted((REPO / "plugin" / path).iterdir()):
                 if (skill / "SKILL.md").is_file():
                     found.append(skill)
         self.assertEqual([s.name for s in found], ["session-recall"])
@@ -77,7 +77,7 @@ class SetupWithoutPluginTest(SkillsInstallCase):
 
     def test_under_a_plugin_install_setup_writes_none(self):
         self.sessions(2)
-        out = self.setup_run(CLAUDE_PLUGIN_ROOT=str(REPO))
+        out = self.setup_run(CLAUDE_PLUGIN_ROOT=str(REPO / "plugin"))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertNotIn("hooks", json.loads((self.env.claude_dir / "settings.json").read_text()))
 

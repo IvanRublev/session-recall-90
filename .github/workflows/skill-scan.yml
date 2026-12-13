@@ -8,6 +8,8 @@ on:
 jobs:
   skill-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -18,16 +20,41 @@ jobs:
       - name: Scan the skill for security issues (SkillSpector, no LLM)
         run: |
           status=0
-          skillspector scan skills/session-recall --no-llm --fail-on-incomplete --format markdown -o "$RUNNER_TEMP/skillspector.md" || status=$?
-          [ -f "$RUNNER_TEMP/skillspector.md" ] && cat "$RUNNER_TEMP/skillspector.md" >> "$GITHUB_STEP_SUMMARY"
-          [ "$status" -eq 0 ] && echo "OK: skillspector scanned the skill"
-          exit "$status"
+          skillspector scan plugin/skills/session-recall --no-llm --fail-on-incomplete --format markdown -o "$RUNNER_TEMP/skillspector.md" || status=$?
+          [ -f "$RUNNER_TEMP/skillspector.md" ] && sed '1s|SkillSpector|[SkillSpector](https://github.com/NVIDIA/SkillSpector)|' "$RUNNER_TEMP/skillspector.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] || exit "$status"
+          skillspector scan plugin/skills/session-recall --no-llm --fail-on-incomplete --format json -o "$RUNNER_TEMP/skillspector.json"
+          score=$(jq -r '.risk_assessment.score' "$RUNNER_TEMP/skillspector.json")
+          [ "$score" = 0 ] || { echo "FAIL: skillspector risk score $score, required 0"; exit 1; }
+          echo "OK: skillspector risk score 0/100"
       - name: Validate the skill's format, secrets and quality (SkillEvaluator tier 1)
         if: ${{ !cancelled() }}
         run: |
           status=0
-          SKILLEVALUATOR_SKILLSPECTOR_PATH=$(command -v skillspector) skillevaluator validate skills/session-recall --harness claude-code -o "$RUNNER_TEMP/skillevaluator" -r cli,json,markdown --no-llm || status=$?
+          SKILLEVALUATOR_SKILLSPECTOR_PATH=$(command -v skillspector) skillevaluator validate plugin/skills/session-recall --harness claude-code -o "$RUNNER_TEMP/skillevaluator" -r cli,json,markdown --no-llm --no-tier3 || status=$?
           printf '\n---\n\n' >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP"/skillevaluator/skillevaluator-output-*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-          [ "$status" -eq 0 ] && echo "OK: skillevaluator tier 1 passed"
-          exit "$status"
+          sed '1s|SkillEvaluator|[SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator)|' "$RUNNER_TEMP"/skillevaluator/skillevaluator-output-*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          [ "$status" -eq 0 ] || exit "$status"
+          grade=$(jq -r '.quality_summary[0].grade' "$RUNNER_TEMP"/skillevaluator/skillevaluator-output-*.json)
+          [ "$grade" = A ] || { echo "FAIL: skillevaluator quality grade $grade, required A"; exit 1; }
+          echo "OK: skillevaluator tier 1 passed, quality grade A"
+      - name: Write the README badge values
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          mkdir badge-values
+          recommendation=$(jq -r '.risk_assessment.recommendation' "$RUNNER_TEMP/skillspector.json")
+          grade=$(jq -r '.quality_summary[0].grade' "$RUNNER_TEMP"/skillevaluator/skillevaluator-output-*.json)
+          jq -n --arg m "$recommendation" '{schemaVersion: 1, label: "SkillSpector", message: $m, color: "brightgreen", namedLogo: "nvidia", logoColor: "white"}' > badge-values/skillspector.json
+          jq -n --arg m "$grade" '{schemaVersion: 1, label: "SkillEvaluator Grade", message: $m, color: "brightgreen", namedLogo: "nvidia", logoColor: "white"}' > badge-values/skillevaluator.json
+      - name: Publish the README badge values (branch badges)
+        if: ${{ github.event_name == 'push' }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: badge-values
+          publish_branch: badges
+          force_orphan: true
+          full_commit_message: |
+            Badge values for ${{ github.sha }}
+
+            ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}

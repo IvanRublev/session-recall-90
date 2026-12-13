@@ -10,7 +10,7 @@ from _smoke.context import REPO, bash_exe, check, posix, run, shown
 
 def sr(script):
     """Runs `script` in bash after sourcing find_python.sh, with the repository folder in $REPO_DIR."""
-    return run([bash_exe(), "-c", '. "$REPO_DIR/scripts/find_python.sh"\n' + script], REPO_DIR=posix(REPO))
+    return run([bash_exe(), "-c", '. "$REPO_DIR/scripts/find_python.sh"\n' + script], REPO_DIR=posix(REPO / "plugin"))
 
 
 def check_timezone():

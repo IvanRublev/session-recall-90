@@ -8,7 +8,7 @@ from pathlib import Path
 
 from harness import REPO
 
-FIND = REPO / "scripts" / "find_python.sh"
+FIND = REPO / "plugin" / "scripts" / "find_python.sh"
 
 
 class PythonSearchCase(unittest.TestCase):

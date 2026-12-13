@@ -21,7 +21,7 @@ jobs:
           export SESSION_RECALL_DATA="$RUNNER_TEMP/session-recall-data"
           mkdir "$SESSION_RECALL_DATA"
           echo "Python: $(python3 -c 'import sys; print(sys.version)')"
-          cd src
+          cd plugin/src
           python3 -E -s - <<'PY'
           import os
           from session_recall.vector import model
@@ -62,7 +62,7 @@ jobs:
             for version in "${required_versions[@]}" "${warn_versions[@]}"; do
               echo "-- Python $version"
               if python -m pip download --disable-pip-version-check --only-binary=:all: --python-version "$version" \
-                --implementation cp "${platforms[@]}" -r requirements.txt -d "$RUNNER_TEMP/wheels-$name-$version" 2>&1 | tee "$RUNNER_TEMP/pip.log"; then
+                --implementation cp "${platforms[@]}" -r plugin/requirements.txt -d "$RUNNER_TEMP/wheels-$name-$version" 2>&1 | tee "$RUNNER_TEMP/pip.log"; then
                 echo "OK: $name has a complete wheel set for Python $version"
                 works+=("$version")
                 continue

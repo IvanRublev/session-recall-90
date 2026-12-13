@@ -9,7 +9,7 @@ PLUGIN_ROOT = '"${CLAUDE_PLUGIN_ROOT}"'
 
 
 def plugin_hooks():
-    return json.loads((REPO / "hooks" / "hooks.json").read_text())["hooks"]
+    return json.loads((REPO / "plugin" / "hooks" / "hooks.json").read_text())["hooks"]
 
 
 def entries(settings):

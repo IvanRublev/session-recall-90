@@ -78,7 +78,7 @@ class RefuseTest(IndexSwitchCase):
         for args in (("quartz",), ("index",), ("index", "30d"), ("status",), ("index", "status")):
             # a command that waits for the daemon raises TimeoutExpired instead of hanging the run
             out = subprocess.run(
-                ["bash", str(harness.REPO / "scripts" / "skill.sh"), *args],
+                ["bash", str(harness.REPO / "plugin" / "scripts" / "skill.sh"), *args],
                 capture_output=True,
                 text=True,
                 env=self.env.env(**FAKE),

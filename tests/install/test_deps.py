@@ -8,7 +8,7 @@ from pathlib import Path
 
 import harness
 
-sys.path.insert(0, str(harness.REPO / "src"))
+sys.path.insert(0, str(harness.REPO / "plugin" / "src"))
 from session_recall.install import deps  # noqa: E402
 from session_recall.core.progress import Status  # noqa: E402
 

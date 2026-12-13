@@ -51,7 +51,7 @@ class Case(StoreCase):
 
     def crash(self, point, code):
         """Runs `code` in a process that exits with 9 at the crash seam `point`."""
-        paths = [str(harness.REPO / "src"), str(harness._fastembed_dir())]
+        paths = [str(harness.REPO / "plugin" / "src"), str(harness._fastembed_dir())]
         killed = subprocess.run(
             [sys.executable, "-c", "import numpy\nfrom session_recall.vector import vectors\n" + code],
             env=dict(os.environ, PYTHONPATH=os.pathsep.join(paths), SESSION_RECALL_TEST_CRASH=point),

@@ -1,17 +1,21 @@
-# 19: User turns interactive recall off and on with `/session-recall interactive off|on`
+# 19: User turns interactive recall and indexing off and on with `/session-recall interactive off|on` and `/session-recall index off|on`
 
 **What to build:** `/session-recall interactive off` stops interactive recall for every project and session: typed prompts start no search, and no hint reaches Claude at a tool call, at the end of an answer or with the next prompt. `/session-recall interactive on` brings it back, and `/session-recall interactive status` prints the state. Explicit search, indexing, vectors and summaries keep running. The user stops getting hints from other projects when they are a distraction, without uninstalling the plugin, and the state survives restarts until the user changes it. The README documents the command.
 
+- The interactive state is the marker `interactive.off` in the data folder. Present means off, absent means on, and it is the only state; no config key holds it. With the marker present, the UserPromptSubmit recall trigger, the PreToolUse hook and the sync Stop hook do nothing and start no Python. The async Stop hook, which sends new text for indexing and embedding, and the SessionStart hook run as before.
+- The daemon checks the marker before it starts an interactive search and again before it writes a pending file, so a search in flight when the user turns interactive off writes no result.
+- `/session-recall interactive off` creates the marker, deletes the pending result and the `.running` marker of every conversation, and prints `session-recall: interactive recall is off. /session-recall <query> still searches earlier sessions. Turn it on with /session-recall interactive on.` `on` removes the marker and prints `session-recall: interactive recall is on.` `interactive status`, and `interactive` with no argument, print the current state in the same words, `session-recall: interactive recall is on.` or `session-recall: interactive recall is off.`, and change nothing. Any other argument prints `Usage: /session-recall interactive [on|off|status]` and exits non-zero. The command needs no daemon, like `stats`.
+- Before setup has finished the command prints the not-set-up notice, like every other command.
+- `/session-recall status` gains the lines `indexing: on` and `interactive recall: on` or `interactive recall: off`.
+- The index switch is a second marker `index.off` in the data folder, independent of `interactive.off`. Present means off, absent means on, and it is the only state. `interactive off` leaves the daemon and its embedder running and the hooks restart a stopped daemon, which is why indexing needs its own switch.
+- `/session-recall index off` creates the marker, makes a running daemon exit at once, and prints `session-recall: indexing is off and the daemon is stopped. Searches and indexing wait for /session-recall index on.` With no daemon running it creates the marker and starts none. `index on` removes the marker and prints `session-recall: indexing is on.` Both need no daemon. Any other argument prints `Usage: /session-recall index [on|off|status]` and exits non-zero. Before setup the command prints the not-set-up notice and creates no marker.
+- `index status` is a shortcut for `status`: it prints the same counts and lines, including `indexing: on`, and no line of its own.
+- While `index.off` exists, every hook event except SessionStart exits at once without starting Python. SessionStart prints only the interactive recall hint and starts no daemon. The skill's search, `index` and `status` print `session-recall: indexing is off: run /session-recall index on.`, exit 0 and start no daemon.
+- The subagent rule is unchanged: explicit recall in a subagent works whatever the marker says.
+
 **How to build:**
 
-- The state is a marker file `interactive.off` in the data folder. Present means off, absent means on, and it is the only state: no `config.json` key. The bash hook wrapper checks it with `test -f`, so an off plugin starts no Python for these events.
-- With the marker present, the wrapper exits 0 with no output for the UserPromptSubmit recall trigger, the PreToolUse hook and the sync Stop hook. The async Stop hook, which sends new text for indexing and embedding, and the SessionStart hook run as before.
-- The daemon checks the marker before it starts an interactive search and again before it writes a pending file, so a search in flight when the user turns interactive off writes no result.
-- `/session-recall interactive off` creates the marker, deletes the pending result and the `.running` marker of every conversation, and prints `session-recall: interactive recall is off. /session-recall <query> still searches earlier sessions. Turn it on with /session-recall interactive on.` `on` removes the marker and prints `session-recall: interactive recall is on.` `interactive status`, and `interactive` with no argument, print the current state in the same words, `session-recall: interactive recall is on.` or `session-recall: interactive recall is off.`, and change nothing. Any other argument prints `Usage: /session-recall interactive [on|off|status]` and exits non-zero. The command reads and writes the marker itself, with no daemon call, like `stats`.
-- Before setup has finished the command prints the not-set-up notice, like every other command.
-- `/session-recall status` gains the line `interactive recall: on` or `interactive recall: off`.
-- The subagent rule is unchanged: explicit recall in a subagent works whatever the marker says.
-- Documentation: README, in "Interactive and explicit modes" (one sentence: how to switch interactive off and on) and in Usage (a `/session-recall interactive off` example with its output, and `/session-recall interactive status`); `skills/session-recall/SKILL.md` lists the command; design section 4 (Triggers) and the spec skill paragraph, hook paragraph and user stories name the marker.
+- Documentation: README, in "Interactive and explicit modes" (one sentence: how to switch interactive off and on) and in Usage (a `/session-recall interactive off` example with its output, and `/session-recall interactive status`; a "Pause and resume background indexing" example with `index off` and `index on`; the `indexing:` line in the `status` example); the skill lists both commands; design section 4 (Triggers) and the "Index switch" bullet, and the spec skill paragraph, hook paragraph and user stories (story 82 for the index switch) name the markers.
 
 **Blocked by:** 12 (Interactive recall trigger), 13 (Interactive delivery)
 
@@ -39,16 +43,25 @@
   > 2026-12-02 18:46+0100 test_any_other_argument_prints_the_usage_exits_non_zero_and_leaves_the_marker passes.
 - [x] Before setup, `/session-recall interactive off` prints the not-set-up notice and creates no marker.
   > 2026-12-02 18:46+0100 test_before_setup_off_prints_the_notice_and_creates_no_marker passes.
-- [x] README: `rg 'interactive (on|off)' README.md` finds the command in Usage, and "Interactive and explicit modes" says how to switch interactive recall off.
+- [x] README: Usage shows the interactive on/off commands, and "Interactive and explicit modes" says how to switch interactive recall off.
   > 2026-12-02 18:46+0100 README line 65 and Usage example `/session-recall interactive off` found by rg 'interactive (on|off)' README.md.
-- [x] Absence check: `rg 'interactive' src/session_recall/config.py` finds no new key, and no code path outside the marker file reads the state.
-  > 2026-12-02 18:46+0100 `rg interactive src/session_recall/config.py` shows only the two pre-existing keys; only paths.interactive_marker and hook.sh read the marker.
+- [x] Absence check: the interactive state lives only in the marker file; no config key holds it.
+  > 2026-12-02 18:46+0100 `rg interactive plugin/src/session_recall/core/config.py` shows only the two pre-existing keys; only paths.interactive_marker and hook.sh read the marker.
+- [x] `/session-recall index off` creates `index.off`, stops a running daemon and prints the off notice; with no daemon running it creates the marker, starts none and prints the same notice.
+  > 2026-12-14 test_off_creates_the_marker_stops_the_running_daemon_and_prints_the_notice and test_off_with_no_daemon_running_creates_the_marker_and_starts_none pass (tests/runtime/test_index_switch.py).
+- [x] `/session-recall index on` removes the marker, prints `session-recall: indexing is on.`, and the next hook starts the daemon again.
+  > 2026-12-14 test_on_removes_the_marker and test_on_lets_the_hooks_start_the_daemon_again pass.
+- [x] `/session-recall status` has the `indexing: on` line, `/session-recall index status` prints exactly the same output, and neither changes the marker.
+  > 2026-12-14 test_status_prints_that_indexing_is_on_and_index_status_is_the_same_command passes: `indexing: on` in the output, `index status` output equal to `status`, marker absent.
+- [x] `/session-recall index off extra` prints `Usage: /session-recall index [on|off|status]`, exits non-zero and changes nothing; before setup `index off` prints the not-set-up notice and creates no marker.
+  > 2026-12-14 test_a_switch_word_with_an_extra_argument_prints_the_usage_and_changes_nothing and test_before_setup_off_prints_the_notice_and_creates_no_marker pass.
+- [x] With `index.off` present, a search, `index`, `index 30d`, `status` and `index status` print `session-recall: indexing is off: run /session-recall index on.`, exit 0 and start no daemon.
+  > 2026-12-14 RefuseTest.test_a_search_an_index_run_and_status_refuse_and_start_no_daemon passes for all five commands; the daemon list stays empty.
+- [x] With `index.off` present, the UserPromptSubmit, PreToolUse and both Stop hooks print nothing, start no Python and no daemon.
+  > 2026-12-14 OffTest.test_every_hook_event_starts_no_python_and_no_daemon passes (python-start log absent, no daemon). It does not exercise SessionStart; `hook.sh` line 16 exempts it, and it prints only the interactive recall hint.
+- [x] README: Usage shows the `index on` and `index off` commands, and the `status` example has the `indexing:` line; `SKILL.md` lists `index off|on|status`; design "Index switch" bullet and spec story 82 describe the marker.
+  > 2026-12-14 README lines 292-299 and 317, SKILL.md line 32, design line 95 and spec line 143 found by rg.
 
 > Acceptance criteria gate: passed 2026-12-02 23:10+0100
 > Agentic self-review gate: passed 2026-12-02 23:10+0100
 > Visual design gate: no-ui 2026-12-02 23:10+0100
-
-## History
-
-- 2026-12-03 16:37+0100 Follow-up, not an acceptance criterion: `/session-recall index off|on|status` added next to the interactive switch. `off` writes the marker `index.off` in the data folder and sends a running daemon the `exit` request; `on` removes it; `status` prints the state. While the marker exists, `scripts/hook.sh` exits 0 for every event before it starts Python, and the skill's search, `index` and `status` print `session-recall: indexing is off: run /session-recall index on.` without starting the daemon. Why: `interactive off` leaves the daemon and its embedder running, and the hooks restart a stopped daemon. Covered by `tests/test_index_switch.py`; spec story 82, design "Index switch" bullet, README and SKILL.md updated.
-- 2026-12-03 17:05+0100 Follow-up: `/session-recall status` now prints an `indexing: on` line, and `index status` is a shortcut for `status` (it no longer prints its own `indexing is on.` line). While `index.off` exists, both print the refusal `session-recall: indexing is off: run /session-recall index on.` Why: `status` showed counts but not the switch state, and `index status` showed the state but no counts. Covered by `tests/test_index_switch.py`, `test_vector_daemon.py`, `test_summaries.py`; spec story 82, design "Index switch" bullet and README updated.

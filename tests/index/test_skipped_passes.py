@@ -26,7 +26,7 @@ class KillTest(Case):
             "from session_recall.runtime import daemon, workers; workers.Pool.ready = lambda self: True; daemon.GROUP = 2; "
             "daemon.Daemon().index_range(None, True, None)"
         )
-        paths = [str(harness.REPO / "src"), str(harness._tantivy_dir()), str(harness._fastembed_dir())]
+        paths = [str(harness.REPO / "plugin" / "src"), str(harness._tantivy_dir()), str(harness._fastembed_dir())]
         killed = subprocess.run(
             [sys.executable, "-c", code],
             env=dict(os.environ, PYTHONPATH=os.pathsep.join(paths), SESSION_RECALL_TEST_CRASH="before-meta"),

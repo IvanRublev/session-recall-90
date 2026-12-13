@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugin" / "src"))
 from session_recall.index import mirror  # noqa: E402  (pure Python: the fake `claude` needs no venv)
 
 PROMPTS, PROMPT_CHARS = 3, 90  # the stand-in's first prompts (explicit.py)

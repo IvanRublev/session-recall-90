@@ -38,7 +38,7 @@ def phase_search():
                 "import sys; sys.path.insert(0, %r)\nimport json\nfrom session_recall.vector import vectors\n"
                 "from session_recall.core.paths import data_dir\nroot = data_dir()\nvectors.compact(root, 64)\n"
                 "vectors.prune(root, {int(i) for i in json.loads((root / 'sessions.json').read_text())})"
-                % str(REPO / "src"),
+                % str(REPO / "plugin" / "src"),
             ]
         )
         check(done.returncode == 0, "compact and prune run right after a search", shown(done))

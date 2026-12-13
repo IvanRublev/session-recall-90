@@ -61,7 +61,7 @@ class ProcessTest(ExplicitCase):
         self.fake.can(picks("s1n0"), match=NODES)
         question = "what's the quartz widget (config)?# *"
         done = subprocess.run(
-            ["bash", str(REPO / "scripts" / "skill.sh"), "-"],
+            ["bash", str(REPO / "plugin" / "scripts" / "skill.sh"), "-"],
             input=question + "\n",
             capture_output=True,
             text=True,
@@ -94,7 +94,7 @@ class ProcessTest(ExplicitCase):
         self.fake.can(picks("s0n0"), match=NODES)
         procs = [
             subprocess.Popen(
-                ["bash", str(REPO / "scripts" / "skill.sh"), "quartz"],
+                ["bash", str(REPO / "plugin" / "scripts" / "skill.sh"), "quartz"],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -110,7 +110,7 @@ class ProcessTest(ExplicitCase):
 
 class SkillTest(unittest.TestCase):
     def test_the_skill_runs_the_command_under_the_longest_bash_timeout(self):
-        skill = (REPO / "skills" / "session-recall" / "SKILL.md").read_text()
+        skill = (REPO / "plugin" / "skills" / "session-recall" / "SKILL.md").read_text()
         self.assertIn("`timeout` parameter set to 600000", skill)
         from session_recall.core import config
 

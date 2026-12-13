@@ -14,9 +14,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install ruff==0.16.0
-          ruff check src tests scripts
+          ruff check plugin/src tests plugin/scripts
           echo "OK: ruff check found nothing"
-          ruff format --check src tests scripts
+          ruff format --check plugin/src tests plugin/scripts
           echo "OK: the code is formatted"
 
   habit-hooks:

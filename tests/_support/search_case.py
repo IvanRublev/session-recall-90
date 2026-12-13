@@ -35,7 +35,11 @@ class SearchCase(IndexCase):
     def py(self, code):
         """Runs `code` in the venv with the plugin's source on the path; returns stdout."""
         out = subprocess.run(
-            [str(self.env.venv_python), "-c", "import sys; sys.path.insert(0, %r)\n%s" % (str(REPO / "src"), code)],
+            [
+                str(self.env.venv_python),
+                "-c",
+                "import sys; sys.path.insert(0, %r)\n%s" % (str(REPO / "plugin" / "src"), code),
+            ],
             capture_output=True,
             text=True,
             env=self.env.env(),

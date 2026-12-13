@@ -38,7 +38,7 @@ class Case(unittest.TestCase):
 
     def crash(self, point, code):
         """Runs `code` in a process that exits with 9 at the crash seam `point`."""
-        paths = [str(harness.REPO / "src"), str(harness._tantivy_dir())]
+        paths = [str(harness.REPO / "plugin" / "src"), str(harness._tantivy_dir())]
         killed = subprocess.run(
             [sys.executable, "-c", "from session_recall.index import keyword\n" + code],
             env=dict(os.environ, PYTHONPATH=os.pathsep.join(paths), SESSION_RECALL_TEST_CRASH=point),
@@ -134,7 +134,7 @@ class KeepOnlyTest(Case):
         self.assertFalse(self.file.exists())
 
     def test_the_normal_path_has_no_all_documents_query(self):
-        source = (harness.REPO / "src" / "session_recall" / "index" / "keyword.py").read_text()
+        source = (harness.REPO / "plugin" / "src" / "session_recall" / "index" / "keyword.py").read_text()
         keep_only = source[source.index("def keep_only") : source.index("def doc_count")]
         self.assertNotIn("all_query", keep_only)
         self.assertNotIn("~1M messages", keep_only)
