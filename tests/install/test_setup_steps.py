@@ -33,7 +33,7 @@ class IndexHistoryTest(unittest.TestCase):
 
     def test_a_daemon_that_stops_answering_ends_the_step_with_a_rerun_hint(self):
         with (
-            mock.patch.object(setup.ipc, "ensure", return_value=True),
+            mock.patch.object(setup.launch, "ensure", return_value=True),
             mock.patch.object(setup.ipc, "stream", side_effect=ConnectionError("gone")),
         ):
             self.assertIsNone(setup.index_history(self.lines.append))
@@ -49,7 +49,7 @@ class IndexHistoryTest(unittest.TestCase):
             {"output": "indexed 1, unchanged 1, skipped 0, failed 1", "code": 0},
         ]
         with (
-            mock.patch.object(setup.ipc, "ensure", return_value=True),
+            mock.patch.object(setup.launch, "ensure", return_value=True),
             mock.patch.object(setup.ipc, "stream", return_value=iter(parts)),
         ):
             self.assertEqual(setup.index_history(self.lines.append), (1, 1, 1))
@@ -59,7 +59,7 @@ class IndexHistoryTest(unittest.TestCase):
 
     def test_a_daemon_that_fails_on_every_session_stops_the_step(self):
         with (
-            mock.patch.object(setup.ipc, "ensure", return_value=True),
+            mock.patch.object(setup.launch, "ensure", return_value=True),
             mock.patch.object(
                 setup.ipc,
                 "stream",

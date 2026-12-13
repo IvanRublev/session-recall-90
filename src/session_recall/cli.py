@@ -4,7 +4,7 @@ import os
 import sys
 import time
 
-from .runtime import ipc
+from .runtime import ipc, launch
 from .stats import usage
 from .core import hints
 from .core.paths import data_dir, index_marker, interactive_marker
@@ -142,7 +142,7 @@ def main(argv):
     if index_marker().exists():
         print("session-recall: indexing is off: run /session-recall index on.")
         return 0
-    if not ipc.ensure(wait=True):
+    if not launch.ensure(wait=True):
         print("session-recall: the daemon did not start; see plugin.log in the data folder.")
         return 1
     return _stream(*request)

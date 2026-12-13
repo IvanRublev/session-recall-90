@@ -8,14 +8,14 @@ from unittest import mock
 
 from daemon_fixtures import SRC, VERSION, DaemonCase, wait_for
 from harness import REPO
-from session_recall.runtime import ending, ipc
+from session_recall.runtime import ending, launch
 
 FAKE = str(REPO / "tests" / "_support" / "fake_daemon.py")
 
 
 class ReplaceCase(DaemonCase):
     def ensure(self, wait=True, **env):
-        out = self.run_py("from session_recall.runtime import ending, ipc; print(ipc.ensure(%r))" % wait, **env)
+        out = self.run_py("from session_recall.runtime import ending, launch; print(launch.ensure(%r))" % wait, **env)
         self.assertEqual(out.returncode, 0, out.stderr)
         return out.stdout.strip() == "True"
 
@@ -126,14 +126,14 @@ class LeftAloneTest(ReplaceCase):
 
     def test_a_lock_naming_a_higher_version_or_an_unrelated_process_is_not_signalled(self):
         with (
-            mock.patch.object(ipc, "_running", return_value=None),
-            mock.patch.object(ipc, "_start"),
+            mock.patch.object(launch, "_running", return_value=None),
+            mock.patch.object(launch, "_start"),
             mock.patch.object(ending.os, "kill") as kill,
             mock.patch.object(ending, "end") as end,
         ):
             for holder in ((os.getpid(), "99.0.0"), (os.getpid(), "0.0.1"), (os.getpid(), None)):
                 with mock.patch.object(ending, "holder", return_value=holder):
-                    self.assertFalse(ipc.ensure(wait=False))
+                    self.assertFalse(launch.ensure(wait=False))
             kill.assert_not_called()
             end.assert_not_called()
 
@@ -153,13 +153,13 @@ class SignalTest(unittest.TestCase):
 
     def test_ensure_returns_false_at_its_deadline_when_no_daemon_can_start(self):
         with (
-            mock.patch.object(ipc, "_running", return_value=None),
+            mock.patch.object(launch, "_running", return_value=None),
             mock.patch.object(ending, "holder", return_value=None),
-            mock.patch.object(ipc, "_start"),
-            mock.patch.object(ipc, "START_WAIT", 0.5),
+            mock.patch.object(launch, "_start"),
+            mock.patch.object(launch, "START_WAIT", 0.5),
         ):
             started = time.time()
-            self.assertFalse(ipc.ensure(wait=True))
+            self.assertFalse(launch.ensure(wait=True))
         self.assertLess(time.time() - started, 3)
 
 

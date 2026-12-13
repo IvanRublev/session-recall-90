@@ -6,7 +6,7 @@ import sys
 import time
 
 from .core import haiku, hints
-from .runtime import ipc
+from .runtime import launch
 from .core.paths import data_dir, index_marker
 
 MIN_WORDS = 5
@@ -94,7 +94,7 @@ def _user_prompt_submit(sid, payload):
     )  # the sync Stop hook waits for a search in flight before the daemon has the prompt
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text("")
-    ipc.in_background(
+    launch.in_background(
         "recall", marker=str(marker), sid=sid, prompt=payload["prompt"], prompt_id=payload.get("prompt_id")
     )
     return True
@@ -102,7 +102,7 @@ def _user_prompt_submit(sid, payload):
 
 def _stop_async(sid):
     """True when the helper was started, which makes it the hook's last act."""
-    ipc.in_background("stop", timeout=25, sid=sid)  # the daemon indexes the new messages and queues their embedding
+    launch.in_background("stop", timeout=25, sid=sid)  # the daemon indexes the new messages and queues their embedding
     return True
 
 
@@ -129,7 +129,7 @@ def main(argv):
             return
         if event == "stop-async" and _stop_async(sid):
             return
-    ipc.in_background()  # a daemon that is down, stuck or of another version is started; nothing is injected this turn
+    launch.in_background()  # a daemon that is down, stuck or of another version is started; nothing is injected this turn
 
 
 if __name__ == "__main__":

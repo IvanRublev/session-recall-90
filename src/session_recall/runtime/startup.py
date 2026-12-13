@@ -9,7 +9,7 @@ import time
 from ..index import indexer, keyword
 from ..vector import vectors
 from ..core.paths import data_dir
-from . import ipc
+from . import ipc, launch
 
 LOCK_WAIT = 10
 RECORD_WIDTH = 128
@@ -45,7 +45,7 @@ def acquire_lock():
             handle.flush()
             return handle
         except OSError:
-            if time.time() > deadline or ipc._running_version() == ipc.version():
+            if time.time() > deadline or launch.running_version() == ipc.version():
                 handle.close()
                 return None
             time.sleep(0.1)

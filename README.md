@@ -108,7 +108,7 @@ The candidates are the top sessions by `final(s)`.
 
 ### How sessions are recalled
 
-Ranking only picks candidates. Which part of a candidate answers the question is decided by Claude Haiku, reading the session as a tree: the session summary on top, one node per typed prompt below it. A node is your prompt plus a short summary of what Claude did in reply.
+Ranking only picks candidates. Which part of a candidate answers the question is decided by Claude Haiku, reading the session as a tree: the session summary on top, one node per typed prompt below it. A node is your prompt plus a short summary of what Claude did in reply. With 3 candidates or fewer (the interactive hint) Haiku reads the nodes of all of them in one pass; with more candidates up to 30 (explicit search) it works in two levels: first the session summaries pick the sessions, then it reads the nodes of the picked ones.
 
 Example query: `/session-recall how did we optimize my LinkedIn profile?`
 

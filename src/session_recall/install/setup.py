@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 
 from ..index import indexer
-from ..runtime import ipc
+from ..runtime import ipc, launch
 from ..vector import model
 from ..core.progress import Status, bar, left
 from ..core.paths import data_dir
@@ -36,7 +36,7 @@ def progress_line(done, total, mtime, elapsed):
 
 def start_daemon(out):
     """Starts the daemon the history pass talks to; False (the finish record stays unwritten) when it does not answer."""
-    if ipc.ensure(wait=True):
+    if launch.ensure(wait=True):
         return True
     out("Keyword index: the daemon did not start; see plugin.log in %s." % data_dir())
     return False

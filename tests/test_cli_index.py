@@ -30,7 +30,7 @@ class FlagTest(unittest.TestCase):
             yield {"output": "ok", "code": 0}
 
         with (
-            mock.patch.object(cli.ipc, "ensure", return_value=True),
+            mock.patch.object(cli.launch, "ensure", return_value=True),
             mock.patch.object(cli.ipc, "stream", stream),
             mock.patch("builtins.print"),
         ):
@@ -67,7 +67,7 @@ class FlagTest(unittest.TestCase):
                 yield part
 
         with (
-            mock.patch.object(cli.ipc, "ensure", return_value=True),
+            mock.patch.object(cli.launch, "ensure", return_value=True),
             mock.patch.object(cli.ipc, "stream", stream),
             mock.patch.dict(os.environ, {"SESSION_RECALL_INDEX_STATUS": str(status)}),
             mock.patch("builtins.print", lambda *a, **k: printed.append(a[0] if a else "")),
