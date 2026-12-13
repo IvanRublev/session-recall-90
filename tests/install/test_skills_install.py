@@ -45,7 +45,7 @@ class SkillsInstallCase(SetupCase):
 
     def setUp(self):
         super().setUp()
-        self.env.data = self.env.home / ".claude" / "session-recall"
+        self.env.data = self.env.home / ".claude" / "session-recall-90"
         self.extra.update(CLAUDE_PLUGIN_ROOT=None, CLAUDE_PLUGIN_DATA=None, SESSION_RECALL_DATA=None)
 
     def skill(self, *args):

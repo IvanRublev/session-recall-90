@@ -49,7 +49,7 @@ class SetupGateTest(HarnessCase):
                 self.assert_silent(self.env.run_hook(event, nth=nth))
 
     def test_default_data_folder_is_under_home_claude(self):
-        folder = self.env.home / ".claude" / "session-recall"
+        folder = self.env.home / ".claude" / "session-recall-90"
         folder.mkdir(parents=True)
         (folder / "setup.json").write_text("{}")
         out = self.env.run_hook("SessionStart", SESSION_RECALL_DATA=None)
@@ -105,7 +105,7 @@ class DataFolderAndBirthtimeTest(HarnessCase):
         self.addCleanup(os.environ.pop, "SESSION_RECALL_DATA", None)
         self.assertEqual(paths.data_dir(), Path("/x/y"))
         os.environ.pop("SESSION_RECALL_DATA")
-        self.assertEqual(paths.data_dir(), Path.home() / ".claude" / "session-recall")
+        self.assertEqual(paths.data_dir(), Path.home() / ".claude" / "session-recall-90")
 
     def test_birth_time_unavailable_with_test_switch(self):
         from session_recall.core import birthtime

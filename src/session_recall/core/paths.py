@@ -3,8 +3,8 @@ from pathlib import Path
 
 
 def data_dir():
-    """`SESSION_RECALL_DATA` replaces `~/.claude/session-recall` everywhere."""
-    return Path(os.environ.get("SESSION_RECALL_DATA") or Path.home() / ".claude" / "session-recall")
+    """`SESSION_RECALL_DATA` replaces `~/.claude/session-recall-90` everywhere."""
+    return Path(os.environ.get("SESSION_RECALL_DATA") or Path.home() / ".claude" / "session-recall-90")
 
 
 def claude_dir():

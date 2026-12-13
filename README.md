@@ -185,10 +185,10 @@ In Claude Code:
 
 ```
 /plugin marketplace add IvanRublev/session-recall
-/plugin install session-recall@session-recall
+/plugin install session-recall-90@session-recall-90
 ```
 
-The plugin installs the skill and its hooks. To pick up new releases later, run `/plugin marketplace update session-recall`.
+The plugin installs the skill and its hooks. To pick up new releases later, run `/plugin marketplace update session-recall-90`.
 
 Then run `/reload-plugins` to load the plugin, and run setup once:
 
@@ -304,7 +304,7 @@ Total Haiku $0.14 at API prices; on a subscription it counts against your plan q
 
 ## Privacy and Security
 
-session-recall reads your session files and keeps its index in `~/.claude/session-recall/`. The text of your prompts and replies leaves the machine only in the Claude Haiku calls made through your own Claude Code login. [PRIVACY.md](PRIVACY.md) lists what is read, stored and sent. [SECURITY.md](SECURITY.md) tells how to report a vulnerability.
+session-recall reads your session files and keeps its index in `~/.claude/session-recall-90/`. The text of your prompts and replies leaves the machine only in the Claude Haiku calls made through your own Claude Code login. [PRIVACY.md](PRIVACY.md) lists what is read, stored and sent. [SECURITY.md](SECURITY.md) tells how to report a vulnerability.
 
 ## Contributing
 

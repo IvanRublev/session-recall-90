@@ -8,7 +8,7 @@ The Claude Code session transcripts (JSONL files) under `~/.claude/projects/`. T
 
 ## What it stores
 
-Everything lives in `~/.claude/session-recall/` (`SESSION_RECALL_DATA` replaces that folder):
+Everything lives in `~/.claude/session-recall-90/` (`SESSION_RECALL_DATA` replaces that folder):
 
 - Per session, a mirror of the dialogue (your prompts and Claude's replies with file paths; tool results are dropped), a tree with a summary of each prompt and one of the whole session, and a metadata file.
 - The embedding vectors and the keyword index built from that text.
