@@ -20,7 +20,17 @@ def log_call(text):
         record = {
             "args": args,
             "stdin": text,
-            "env": {k: os.environ[k] for k in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID") if k in os.environ},
+            "env": {
+                k: os.environ[k]
+                for k in (
+                    "CLAUDECODE",
+                    "CLAUDE_CODE_SESSION_ID",
+                    "EVAL_SESSION_RECALL_HOOKS",
+                    "EVAL_SESSION_RECALL_TOKEN",
+                    "CLAUDE_CODE_OAUTH_TOKEN",
+                )
+                if k in os.environ
+            },
         }
         f.write(json.dumps(dict(record, pid=os.getpid()) if streaming else record) + "\n")
 

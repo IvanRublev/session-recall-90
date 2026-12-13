@@ -1,9 +1,11 @@
 import json
 import os
+import shutil
 import signal
 import socket
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -94,6 +96,50 @@ class TcpTest(DaemonCase):
     def kill_tcp(self, reply):
         os.kill(reply["pid"], signal.SIGKILL)
         wait_for(lambda: self.ask(SESSION_RECALL_TEST_TCP="1") is None)
+
+
+class MailboxTest(DaemonCase):
+    def test_the_eval_variable_serves_requests_through_files_and_no_socket_is_needed(self):
+        self.start(EVAL_SESSION_RECALL_MAILBOX="1")
+        box = self.env.home / "session-recall-mailbox"
+        self.assertTrue((box / "ready").exists())
+        (self.env.data / "daemon.sock").unlink()  # the socket path is gone: only the files can reach the daemon
+        self.assertIsNone(self.ask())
+        reply = self.ask(EVAL_SESSION_RECALL_MAILBOX="1")
+        self.assertEqual(reply["version"], VERSION)
+        self.assertEqual(list(box.glob("*.re[pq]")), [])
+
+    def test_progress_lines_arrive_before_the_final_reply(self):
+        from unittest import mock
+
+        from session_recall.runtime import ipc
+        from session_recall.runtime.serving import ServingMixin
+
+        class Fake(ServingMixin):
+            stop = threading.Event()
+            files = {}
+            token = None
+
+            def handle(self, request, send):
+                send({"progress": 1})
+                send({"progress": 2})
+                return {"output": request["op"]}
+
+        home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, str(home), True)
+        with mock.patch.dict(os.environ, {"HOME": str(home), "EVAL_SESSION_RECALL_MAILBOX": "1"}):
+            box = ipc.mailbox()
+            box.mkdir()
+            (box / "ready").write_text("1")
+            fake = Fake()
+            fake.box = box
+            self.addCleanup(fake.stop.set)
+            threading.Thread(target=fake.mail_loop, daemon=True).start()
+            replies = list(ipc.stream("echo", 5))
+        self.assertEqual(replies, [{"progress": 1, "more": True}, {"progress": 2, "more": True}, {"output": "echo"}])
+
+    def test_without_a_daemon_the_mailbox_client_fails_at_once(self):
+        self.assertIsNone(self.ask(EVAL_SESSION_RECALL_MAILBOX="1"))
 
 
 if __name__ == "__main__":

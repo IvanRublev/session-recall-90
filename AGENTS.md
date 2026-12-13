@@ -10,5 +10,31 @@ Claude Code plugin that finds past sessions. Code in `src/session_recall/` (`cor
 4. Run the cross-platform smoke test, in this order: `python3 tests/smoke_ci.py python|setup|search|hooks|fallbacks` (see `.github/workflows/smoke.yml`).
 5. Check the syntax against Python 3.9 and for likely bugs: `ruff check src tests scripts`. Format the code: `ruff format src tests scripts` (`ruff.toml`; see `.github/workflows/lint.yml`).
 6. Check structural smells: `habit-hooks --all` (`.habit-hooks/config.toml`; see `.github/workflows/lint.yml`).
-7. Scan the skill for security issues with an LLM: `SKILLSPECTOR_PROVIDER=claude_cli skillspector scan skills/session-recall` (`--no-llm` for static analysis only; `--format markdown -o report.md` saves the report). The scan sends the skill text to the LLM.
-8. Check the skill with SkillEvaluator (static checks, secrets scan, quality score and LLM checks): `SKILLEVALUATOR_SKILLSPECTOR_PATH=$(command -v skillspector) SKILLSPECTOR_PROVIDER=claude_cli skillevaluator tier1 skills/session-recall -o "${TMPDIR:-/tmp}/skillevaluator" -r cli,json`. It needs `gitleaks` on the machine; `--no-llm` skips the LLM checks. The skill text goes to the LLM, and the reports land in the `-o` folder, outside the repository.
+7. Scan the skill for security issues with an LLM: `SKILLSPECTOR_PROVIDER=claude_cli skillspector scan skills/session-recall` (`--no-llm` for static analysis only; `--format markdown -o report.md` saves the report). The scan sends the skill text to the LLM. CI runs it with `--no-llm` (see `.github/workflows/skill-scan.yml`).
+8. Check the skill with SkillEvaluator (static checks, secrets scan, quality score and LLM checks): `SKILLEVALUATOR_SKILLSPECTOR_PATH=$(command -v skillspector) SKILLSPECTOR_PROVIDER=claude_cli skillevaluator validate skills/session-recall --harness claude-code -o "${TMPDIR:-/tmp}/skillevaluator" -r cli,json`. It needs `gitleaks` on the machine; `--no-llm` skips the LLM checks. The skill text goes to the LLM, and the reports land in the `-o` folder, outside the repository. CI runs it with `--no-llm` too and fetches `gitleaks` itself.
+
+## Running the evals
+
+The cases in `evals/` run with `claude plugin eval`. Each run has its own temporary home, so the stored Claude login is not available there.
+
+1. Build the venv the cases copy into their temporary home: `bash evals/prepare.sh` (once per machine; `EVAL_PYTHON` names an interpreter outside the home folder, for example `/usr/local/opt/python@3.12/bin/python3.12`).
+2. Set the token variables to a Claude OAuth token (`claude setup-token`) in the environment of the eval command: `CLAUDE_CODE_OAUTH_TOKEN` logs the eval's `claude -p` runs in, and `EVAL_SESSION_RECALL_TOKEN` carries the same value to the daemon. Claude Code does not pass `CLAUDE_CODE_OAUTH_TOKEN` to hooks, so the daemon that a run's SessionStart hook starts reads `EVAL_SESSION_RECALL_TOKEN` and hands it to its Haiku calls (`claude -p`) as `CLAUDE_CODE_OAUTH_TOKEN`. Without it those calls end with "Not logged in" and a search returns only the keyword candidates.
+3. If the Claude Code settings carry proxy variables (`ANTHROPIC_BASE_URL`, `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`), export them too, because the eval does not read the settings file.
+4. On Linux, set `TMPDIR` to an existing folder outside `/tmp`, `/var/tmp` and `/dev/shm` (for example `$HOME/.cache/session-recall-evals-tmp`): the eval sandbox makes those three read-only for the agent, the run's own folders included.
+5. Run from the repository root with `TZ=Europe/Berlin claude plugin eval . --scaffold --trust-plugin --no-publish --allow-tools Bash`. `--case '<glob>'`, `--runs N` and `--ablation none` narrow a run; `--publish` is left out to keep the report local.
+
+### In a Linux container
+
+`evals/Dockerfile` builds an image with the Claude Code CLI, `bubblewrap`, `socat` and Python. The repository is mounted at `/repo`; two volumes hold the Linux venv (`/evals-cache`) and the run folders (`/evals-tmp`, set as `TMPDIR`). The eval sandbox needs `seccomp=unconfined`, `systempaths=unconfined` and `SYS_ADMIN` in the container. The token variables of step 2 pass in by name, so the token stays off the command line. The container keeps Docker's own proxies.
+
+1. Build the image (once): `docker build -t session-recall-evals - < evals/Dockerfile`.
+2. Run from the repository root (`--keep-temp` leaves the run folders in the `/evals-tmp` volume; list them with `docker run --rm -v session-recall-evals-tmp:/t session-recall-evals ls /t`):
+
+```
+docker run --rm --security-opt seccomp=unconfined --security-opt systempaths=unconfined --cap-add SYS_ADMIN \
+  -v "$PWD:/repo" -v session-recall-evals-cache:/evals-cache -v session-recall-evals-tmp:/evals-tmp \
+  -e TMPDIR=/evals-tmp -e TZ=Europe/Berlin -e CLAUDE_CODE_OAUTH_TOKEN -e EVAL_SESSION_RECALL_TOKEN \
+  session-recall-evals bash -c '[ -f /evals-cache/venv/.ready ] || bash evals/prepare.sh; exec claude plugin eval . --scaffold --trust-plugin --no-publish --allow-tools Bash'
+```
+
+The first run builds the venv in the volume (about a minute).

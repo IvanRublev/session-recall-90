@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import socket
+import threading
 
 from ..core.paths import data_dir
 from . import ipc
@@ -50,7 +51,39 @@ class ServingMixin:
             self.files = {path: identity(path)}
         listener.listen(16)
         listener.settimeout(0.2)
+        self.box = ipc.mailbox()
+        if self.box is not None:
+            self.box.mkdir(parents=True, exist_ok=True)
+            (self.box / "ready").write_text(str(os.getpid()))
+            self.files[self.box / "ready"] = identity(self.box / "ready")
+            threading.Thread(target=self.mail_loop, daemon=True).start()
         return listener
+
+    def mail_loop(self):
+        """The file transport (see `ipc.mailbox`): takes each `<id>.req` file and answers it in a thread of its own."""
+        while not self.stop.wait(ipc.MAIL_POLL):
+            for req in sorted(self.box.glob("*.req")):
+                try:
+                    request = json.loads(req.read_text(encoding="utf-8"))
+                    req.unlink()
+                except (OSError, ValueError):
+                    continue
+                if isinstance(request, dict):
+                    threading.Thread(
+                        target=self.serve_mail, args=(req.with_suffix(".rep"), request), daemon=True
+                    ).start()
+
+    def serve_mail(self, rep, request):
+        def send(reply):
+            with open(str(rep), "ab") as handle:
+                handle.write((json.dumps(reply) + "\n").encode("utf-8"))
+
+        try:
+            reply = self.handle(request, lambda part: send(dict(part, more=True)))
+        except Exception:
+            logging.exception("request failed")
+            reply = {"error": "session-recall: request failed; see plugin.log in the data folder."}
+        send(reply)
 
     def serve(self, conn):
         with conn:

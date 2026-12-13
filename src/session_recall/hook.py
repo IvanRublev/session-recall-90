@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 import time
 
@@ -10,19 +11,48 @@ from .runtime import launch
 from .core.paths import data_dir, index_marker
 
 MIN_WORDS = 5
+TRANSCRIPT_TAIL = 262144  # bytes read from the end of the transcript to find the search mode line
 STOP_WAIT = 15  # seconds the sync Stop hook waits for a search in flight (hook timeout 20)
 # The terminal prints Stop `additionalContext` whatever `suppressOutput` says, so Stop injects this line and the result stays in its file.
 STOP_NOTE = "session-recall: historical context from past sessions is in %s. Read it only if useful."
 
 
+def search_mode_on(payload):
+    """True while the last `session-recall: search mode is on/off` line the model printed (skill text, SKILL.md) says on.
+    The model holds the mode, so the hook reads it from the tail of the transcript, in the model's own text only."""
+    try:
+        with open(payload["transcript_path"], "rb") as f:
+            f.seek(0, os.SEEK_END)
+            start = max(0, f.tell() - TRANSCRIPT_TAIL)
+            f.seek(start)
+            lines = f.read().decode("utf-8", "replace").splitlines()[1 if start else 0 :]  # a cut first line is dropped
+    except (KeyError, TypeError, OSError):
+        return False
+    mode = False
+    for line in lines:
+        try:
+            record = json.loads(line)
+            content = record["message"]["content"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if record.get("type") != "assistant" or not isinstance(content, list):
+            continue
+        for block in content:
+            for state in re.findall(r"^session-recall: search mode is (on|off)\b", str(block.get("text")), re.M):
+                mode = state == "on"
+    return mode
+
+
 def typed(payload):
     """True for a prompt the user typed in the main conversation that is long enough to search (design section 5, step 1)."""
     prompt = payload.get("prompt")
+    # a /session-recall command and a prompt in search mode are left out: the skill searches
     return (
         payload.get("hook_event_name", "UserPromptSubmit") == "UserPromptSubmit"
         and isinstance(prompt, str)
         and len(prompt.split()) >= MIN_WORDS
-        and not prompt.startswith(("<agent-message", "<task-notification"))
+        and not prompt.startswith(("<agent-message", "<task-notification", "/session-recall"))
+        and not search_mode_on(payload)
     )
 
 

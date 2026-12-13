@@ -5,7 +5,7 @@ here=$(cd "${BASH_SOURCE[0]%/*}" 2>/dev/null && pwd) || exit 0
 . "$here/common.sh"
 event=$1
 
-case ${CLAUDE_CODE_ENTRYPOINT:-} in sdk-*) exit 0 ;; esac
+case ${CLAUDE_CODE_ENTRYPOINT:-} in sdk-*) [ -n "${EVAL_SESSION_RECALL_HOOKS:-}" ] || exit 0 ;; esac
 
 if ! set_up; then
   [ "$event" = session-start ] && echo "$NOTICE" 2>/dev/null

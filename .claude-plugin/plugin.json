@@ -6,10 +6,10 @@
     "name": "Ivan Rublev",
     "url": "https://ivanrublev.com"
   },
-  "homepage": "https://github.com/IvanRublev/session-recall",
-  "repository": "https://github.com/IvanRublev/session-recall",
+  "homepage": "https://github.com/IvanRublev/session-recall-90",
+  "repository": "https://github.com/IvanRublev/session-recall-90",
   "license": "MIT",
-  "privacyPolicyUrl": "https://github.com/IvanRublev/session-recall/blob/master/PRIVACY.md",
+  "privacyPolicyUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/PRIVACY.md",
   "keywords": ["session", "recall", "search", "history"],
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json"

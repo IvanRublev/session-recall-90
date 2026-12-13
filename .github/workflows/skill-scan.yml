@@ -1,0 +1,33 @@
+name: Skill scan
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  skill-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install SkillSpector and SkillEvaluator
+        run: python -m pip install "skillspector @ git+https://github.com/NVIDIA/skillspector.git@v2.12.0" skillevaluator==1.0.1
+      - name: Scan the skill for security issues (SkillSpector, no LLM)
+        run: |
+          status=0
+          skillspector scan skills/session-recall --no-llm --fail-on-incomplete --format markdown -o "$RUNNER_TEMP/skillspector.md" || status=$?
+          [ -f "$RUNNER_TEMP/skillspector.md" ] && cat "$RUNNER_TEMP/skillspector.md" >> "$GITHUB_STEP_SUMMARY"
+          [ "$status" -eq 0 ] && echo "OK: skillspector scanned the skill"
+          exit "$status"
+      - name: Validate the skill's format, secrets and quality (SkillEvaluator tier 1)
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          SKILLEVALUATOR_SKILLSPECTOR_PATH=$(command -v skillspector) skillevaluator validate skills/session-recall --harness claude-code -o "$RUNNER_TEMP/skillevaluator" -r cli,json,markdown --no-llm || status=$?
+          printf '\n---\n\n' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP"/skillevaluator/skillevaluator-output-*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          [ "$status" -eq 0 ] && echo "OK: skillevaluator tier 1 passed"
+          exit "$status"

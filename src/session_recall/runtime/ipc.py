@@ -11,8 +11,11 @@ import socket
 import stat
 import sys
 import tempfile
+import time
+import uuid
 from pathlib import Path
 
+from ..core import headless
 from ..core.paths import data_dir
 
 SOCKET_LIMIT = 104 if sys.platform == "darwin" else 108
@@ -95,9 +98,55 @@ def _connect(timeout):
         raise ConnectionError("unusable daemon.json: %s" % e) from e
 
 
+MAIL_POLL = 0.1
+
+
+def mailbox():
+    """The folder of the file transport, or None. Only an eval sets it: the eval Bash sandbox can write its run's home
+    folder (outside `.claude`) but cannot connect to a socket, and the scaffold and the run share that home."""
+    return Path.home() / "session-recall-mailbox" if headless.mailbox_requested() else None
+
+
+def _mail_stream(box, timeout, request):
+    """The file transport of `stream`: the request is a `<id>.req` file, the daemon appends reply lines to `<id>.rep`."""
+    if not (box / "ready").exists():
+        raise ConnectionRefusedError("no daemon reads the mailbox")
+    name = uuid.uuid4().hex
+    tmp, req, rep = box / (name + ".tmp"), box / (name + ".req"), box / (name + ".rep")
+    tmp.write_text(json.dumps(request), encoding="utf-8")
+    os.replace(str(tmp), str(req))
+    offset, heard = 0, time.monotonic()
+    try:
+        while True:
+            try:
+                with open(str(rep), "rb") as handle:
+                    handle.seek(offset)
+                    data = handle.read()
+            except FileNotFoundError:
+                data = b""
+            cut = data.rfind(b"\n") + 1
+            offset += cut
+            for line in data[:cut].splitlines():
+                heard = time.monotonic()
+                reply = json.loads(line)
+                yield reply
+                if not reply.get("more"):
+                    return
+            if timeout is not None and time.monotonic() - heard > timeout:
+                raise socket.timeout("the daemon sent no reply through the mailbox")
+            time.sleep(MAIL_POLL)
+    finally:
+        for path in (req, rep):
+            path.unlink(missing_ok=True)
+
+
 def stream(op, timeout=5, **args):
     """Sends one request and yields each reply dict as it arrives, the last one without `more`.
     Raises OSError when no daemon answers."""
+    box = mailbox()
+    if box is not None:
+        yield from _mail_stream(box, timeout, dict(args, op=op, token=None))
+        return
     conn, token = _connect(timeout)
     with conn:
         conn.sendall((json.dumps(dict(args, op=op, token=token)) + "\n").encode("utf-8"))

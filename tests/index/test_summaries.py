@@ -11,9 +11,16 @@ from test_daemon import wait_for
 
 
 class RunnerTest(SummaryCase):
-    def test_every_call_has_the_exact_flags_stdin_input_and_no_claude_code_session_variables(self):
+    def test_the_eval_token_variable_becomes_the_login_of_the_call_and_is_not_passed_on(self):
         self.env.fake_claude.can(answer(1, 2))
-        session_vars = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "outer"}
+        self.two_prompts(EVAL_SESSION_RECALL_TOKEN="tok-123")
+        wait_for(lambda: self.summarized())
+        [call] = self.env.fake_claude.calls()
+        self.assertEqual(call["env"], {"CLAUDE_CODE_OAUTH_TOKEN": "tok-123"})
+
+    def test_every_call_has_the_exact_flags_stdin_input_and_no_session_or_eval_hook_variables(self):
+        self.env.fake_claude.can(answer(1, 2))
+        session_vars = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "outer", "EVAL_SESSION_RECALL_HOOKS": "1"}
         self.two_prompts(**session_vars)
         wait_for(lambda: self.summarized())
         [call] = self.env.fake_claude.calls()

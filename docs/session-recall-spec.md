@@ -276,7 +276,7 @@ The 3-minute and 5-minute timers are shortened through their plugin config value
 
 - **Mirror and tree:** tool results dropped, file paths kept (including paths pulled from Bash commands), one node per typed prompt, and mirror line ranges that map to the correct JSONL line ranges. Fixtures include bold-only lines, an unclosed code fence, `#` headings in replies, `isMeta` records, task notifications with a reply after them, a compaction summary, a slash command with arguments, interrupt records, `<bash-input>`/`<bash-stdout>` records, stop hook feedback, an `<agent-message>` hand-back, and a prompt with an `<ide_opened_file>` prefix.
 - **Corpus rules:** headless runs, subagent transcripts and single-prompt sessions skipped; a forked session's copied nodes are not indexed twice.
-- **Headless gate:** every hook produces no output when `CLAUDE_CODE_ENTRYPOINT` is `sdk-cli`.
+- **Headless gate:** every hook produces no output when `CLAUDE_CODE_ENTRYPOINT` is `sdk-cli`, unless `EVAL_SESSION_RECALL_HOOKS` is set (eval cases only; the Haiku runner removes it from its own calls).
 - **Explicit search:**
   - the top-10 listing
   - the search sends 30 candidate sessions in message 1 and only the prompt nodes of `yes` and `maybe` sessions in message 2, in one process that is closed afterwards

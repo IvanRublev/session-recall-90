@@ -5,6 +5,8 @@ import os
 import re
 import time
 
+from ..headless import HOOKS_VARIABLE, TOKEN_VARIABLE
+
 LIMIT_FALLBACK = 300  # shortcut: a limit message without a reset time pauses 5 minutes, then the next call finds out
 _LIMIT = re.compile(r"usage limit reached\|(\d+)|(?:usage|rate) limit", re.I)
 _LOGIN = re.compile(r"/login|OAuth|\b401\b|invalid api key|not logged in", re.I)
@@ -39,7 +41,15 @@ def argv(exe, system_prompt, schema, *output):
 
 
 def env():
-    return {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID")}
+    """The environment of a Haiku call: the session variables are removed; an eval's token variable becomes the login."""
+    out = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", HOOKS_VARIABLE, TOKEN_VARIABLE)
+    }
+    if os.environ.get(TOKEN_VARIABLE):
+        out["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ[TOKEN_VARIABLE]
+    return out
 
 
 def failure(problem):

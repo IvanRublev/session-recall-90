@@ -111,6 +111,42 @@ class TriggerTest(InteractiveCase):
         self.assertEqual(self.asked(), ["what about the quartz pipeline"])
         self.assertFalse(self.pending("monitor").exists() or self.running("monitor").exists())
 
+    def test_a_session_recall_command_starts_no_interactive_search_because_the_skill_searches_itself(self):
+        self.fake.can(picks("s0n0"), match=NODES)
+        self.start(**FAKE)
+        self.old_session()
+        self.prompt("/session-recall what about the quartz pipeline", sid="explicit")
+        self.prompt("/session-recall-90:session-recall what about the quartz pipeline", sid="prefixed")
+        self.prompt("what about the quartz pipeline", sid="typed")
+        wait_for(lambda: self.pending("typed").exists())
+        time.sleep(1)
+        self.assertEqual(self.asked(), ["what about the quartz pipeline"])
+        self.assertFalse(any(self.pending(s).exists() or self.running(s).exists() for s in ("explicit", "prefixed")))
+
+    def test_a_prompt_while_search_mode_is_on_starts_no_interactive_search_and_one_after_it_ended_does(self):
+        self.fake.can(picks("s0n0"), match=NODES)
+        self.start(**FAKE)
+        self.old_session()
+
+        def say(text):
+            return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+
+        skill = {"type": "user", "message": {"content": "session-recall: search mode is off. (the skill text)"}}
+        on = 'answer\n\nsession-recall: search mode is on. Say "stop" to end it.'
+        transcript = self.env.data / "transcript.jsonl"
+
+        def write(*records):
+            transcript.write_text("".join(json.dumps(r) + "\n" for r in records))
+
+        write(say(on), skill)  # the skill text in a user record does not end the mode
+        self.prompt(sid="mode", transcript_path=str(transcript))
+        write(say(on), say("session-recall: search mode is off."))
+        self.prompt(sid="ended", transcript_path=str(transcript))
+        wait_for(lambda: self.pending("ended").exists())
+        time.sleep(1)
+        self.assertEqual(self.asked(), [ASK])
+        self.assertFalse(self.pending("mode").exists() or self.running("mode").exists())
+
     def test_the_hook_returns_at_once_while_the_search_still_runs_and_with_no_daemon_the_daemon_starts(self):
         self.fake.fail("hang", times=1)
         self.start(**FAKE)

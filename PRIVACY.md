@@ -28,4 +28,4 @@ The plugin sends nothing to the author and has no telemetry. Embeddings are comp
 
 ## Contact
 
-Open an issue at https://github.com/IvanRublev/session-recall/issues.
+Open an issue at https://github.com/IvanRublev/session-recall-90/issues.

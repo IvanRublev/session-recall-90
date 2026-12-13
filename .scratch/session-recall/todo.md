@@ -32,3 +32,4 @@
 - [x] [30](issues/30-daemon-answers-skill-commands-under-index-load.md) The daemon answers skill commands while five sessions wait in the index queue; a silent daemon is restarted after 5 seconds
 - [x] [31](issues/31-agent-knows-the-interactive-recall-state-and-searches-when-it-is-off.md) The agent knows the interactive recall state and searches earlier sessions on its own when it is off
 - [x] [32](issues/32-agent-keeps-searching-earlier-sessions-after-a-user-search.md) The agent keeps searching earlier sessions after the user starts a search
+- [x] [33](issues/33-anthropic-plugin-evals-and-the-eval-hook-switch.md) Anthropic plugin evals run against the plugin, with hooks and indexing on in eval runs

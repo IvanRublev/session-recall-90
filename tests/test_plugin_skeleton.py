@@ -5,11 +5,11 @@ import sys
 import unittest
 from pathlib import Path
 
-from harness import NOTICE, REPO
+from harness import NOTICE, ON_HINT, REPO
 from plugin_case import EVENTS, HarnessCase, all_hooks
 
 SEARCH_MODE = (
-    "After a search the user typed as /session-recall <query>, search mode is on. For each following user message "
+    "After a search the user typed as /session-recall-90:session-recall <query>, search mode is on. For each following user message "
     "that is about earlier sessions or follows up on this search, run this skill yourself with a query taken from "
     "the message, whatever the interactive recall hint says, until the user tells you to stop. A later interactive "
     "recall hint does not end the mode. When the user tells you to stop, answer without the skill; the mode is over."
@@ -24,12 +24,12 @@ class ManifestTest(HarnessCase):
         self.assertIn("name: session-recall", skill)
         description = re.search(r"^description: (.*)$", skill, re.M).group(1)
         self.assertIn("interactive recall is off", description)
-        self.assertRegex(description, r'"did we already')
+        self.assertIn('"search mode is on"', description)
         body = skill.split("\n---\n", 1)[1]
         self.assertEqual(len(re.findall("interactive status", body)), 1)
         self.assertIn("`interactive status` (or `interactive` alone) switch", body)
-        self.assertEqual(re.search(r"^version: (.*)$", skill, re.M).group(1), manifest["version"])
-        self.assertRegex(description, r"keeps searching.*until the user says to stop")
+        self.assertEqual(re.search(r"^  version: (.*)$", skill, re.M).group(1), manifest["version"])
+        self.assertLessEqual(len(description), 200)
         self.assertEqual(body.count(SEARCH_MODE), 1)
         commands = self.env.hook_commands()
         self.assertEqual(sorted(commands), sorted(EVENTS))
@@ -63,6 +63,12 @@ class HeadlessTest(HarnessCase):
             for event, nth in all_hooks(self.env):
                 self.assert_silent(self.env.run_hook(event, nth=nth))
             self.env.mark_set_up()
+
+    def test_the_eval_variable_lets_the_hooks_run_in_sdk_runs(self):
+        self.env.entrypoint = "sdk-cli"
+        self.env.mark_set_up()
+        out = self.env.run_hook("SessionStart", EVAL_SESSION_RECALL_HOOKS="1")
+        self.assertEqual((out.returncode, out.stdout.strip()), (0, ON_HINT))
 
 
 class FakeClaudeTest(HarnessCase):

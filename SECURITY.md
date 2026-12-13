@@ -6,7 +6,7 @@ The latest release of session-recall receives fixes.
 
 ## Reporting a vulnerability
 
-Report it privately with the "Report a vulnerability" button on the Security tab of https://github.com/IvanRublev/session-recall. Include the version, the steps to reproduce and what an attacker gains. Do not open a public issue for it.
+Report it privately with the "Report a vulnerability" button on the Security tab of https://github.com/IvanRublev/session-recall-90. Include the version, the steps to reproduce and what an attacker gains. Do not open a public issue for it.
 
 ## What the plugin does with your machine
 

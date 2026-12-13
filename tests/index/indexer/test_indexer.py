@@ -14,6 +14,12 @@ class SkipTest(IndexCase):
             self.assertIn("skipped", self.index(sid))
             self.assertFalse((self.env.data / "sessions" / sid).exists())
 
+    def test_headless_session_is_indexed_when_the_eval_variable_is_set(self):
+        two = [user("u1", "a", at(0)), user("u2", "b", at(1))]
+        self.write("h", [dict(r, entrypoint="sdk-cli") for r in two])
+        self.assertIn("indexed", self.index("h", EVAL_SESSION_RECALL_HOOKS="1"))
+        self.assertTrue(self.indexed("h"))
+
     def test_session_enters_with_its_second_typed_prompt(self):
         path = self.write("s1", [user("u1", "a", at(0))])
         self.assertIn("skipped", self.index("s1"))

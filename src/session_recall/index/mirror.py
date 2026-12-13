@@ -3,6 +3,7 @@
 import json
 import re
 
+from ..core import headless
 from .mirror_text import message_count, node_messages, parse_time, render
 
 __all__ = [
@@ -104,7 +105,7 @@ def parse(lines):
 
 
 def is_headless(records):
-    return any(str(r.get("entrypoint", "")).startswith("sdk-") for _, r in records)
+    return not headless.hooks_allowed() and any(str(r.get("entrypoint", "")).startswith("sdk-") for _, r in records)
 
 
 def first_timestamp(records):

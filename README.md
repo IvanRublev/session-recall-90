@@ -1,32 +1,32 @@
 <div align="center">
  
-  <img src="assets/logo.png" alt="session-recall logo: the Claude Code mascot in the Rekall memory chair" width="128" height="128" />
-  <h1>session-recall</h1>
+  <img src="assets/logo.png" alt="session-recall-90 logo: the Claude Code mascot in the Rekall memory chair" width="128" height="128" />
+  <h1>session-recall-90</h1>
 
   <p>
-    A Claude Code plugin that finds your earlier sessions and shows Claude the parts that answer your question.
+    A Claude Code plugin that finds your past relevant sessions and shows Claude the parts that answer your question.
   </p>
 
 
 <p>
   <a href="https://code.claude.com/docs/en/skills"><img src="https://img.shields.io/badge/Claude_Code-plugin_%26_agent_skill-D97757?logo=claude&logoColor=white" alt="Claude Code plugin and agent skill" /></a>
-  <a href="https://github.com/IvanRublev/session-recall/blob/master/LICENSE"><img src="https://img.shields.io/github/license/IvanRublev/session-recall.svg" alt="license" /></a>
+  <a href="https://github.com/IvanRublev/session-recall-90/blob/master/LICENSE"><img src="https://img.shields.io/github/license/IvanRublev/session-recall-90.svg" alt="license" /></a>
   <a href="AGENTS.md#development"><img src="https://img.shields.io/badge/development-TDD-brightgreen" alt="developed test-first (TDD)" /></a>
 </p>
 
 <h4>
     <a href="docs/session-recall-design.md">Design</a>
   <span> · </span>
-    <a href="https://github.com/IvanRublev/session-recall/issues/">Report Bug</a>
+    <a href="https://github.com/IvanRublev/session-recall-90/issues/">Report Bug</a>
   <span> · </span>
-    <a href="https://github.com/IvanRublev/session-recall/issues/">Request Feature</a>
+    <a href="https://github.com/IvanRublev/session-recall-90/issues/">Request Feature</a>
 </h4>
 
 <br />
 
 > *We can remember it for you wholesale.*
 >
-> — Philip K. Dick, *The Magazine of Fantasy & Science Fiction*, April 1966; the story behind the film *Total Recall*, 1990.
+> — Philip K. Dick, *The Magazine of Fantasy & Science Fiction*, April 1966; <br />the story behind the film *Total Recall*, 1990.
 
 <br />
 
@@ -36,7 +36,9 @@
 
 - [About the Project](#about-the-project)
   * [Interactive and explicit modes](#interactive-and-explicit-modes)
+  * [Running in Claude print mode](#running-in-claude-print-mode)
   * [Features](#features)
+  * [Session indexing and resource consumption](#session-indexing-and-resource-consumption)
   * [How sessions are ranked](#how-sessions-are-ranked)
   * [How sessions are recalled](#how-sessions-are-recalled)
   * [Tech Stack](#tech-stack)
@@ -77,6 +79,10 @@ Both modes use one path: hybrid ranking picks candidate sessions, then Claude Ha
 
 Each file pointer carries a file path, short excerpt of the question, and the answer, so Claude often does not need to open the file.
 
+### Running in Claude print mode
+
+In print mode (`claude -p`) interactive mode does not work: every hook exits at once, so no earlier session reaches Claude on its own. Explicit mode works: `/session-recall <query>` searches and answers as usual. A print-mode session is not added to the index.
+
 ### Features
 
 - Hybrid search: vectors and keywords fused, with a boost for the current project and a decay for old sessions.
@@ -85,6 +91,35 @@ Each file pointer carries a file path, short excerpt of the question, and the an
 - The full index takes about 12% of the size of the session files it covers. 
 - Vector search reads memory-mapped files and uses at most about 100 MB of RAM, however large the index grows.
 - Runs on macOS, Linux and Windows.
+
+### Session indexing and resource consumption
+
+**Initial keyword index.** Setup indexes all session history once, newest first, for keywords only: no vectors and no summaries via Haiku. It runs at full speed, one worker process per logical CPU, so the machine is busy for a few minutes. 
+
+Sessions from before setup stay keyword-only until a later recall points into them.
+
+If you want to repeat the keyword indexing later `/session-recall index [period|session-id]` asks for `30% load` or `100% load` and processes the chosen range.
+
+**While you work.** The Stop hook indexes the current session after each turn, and a sweep every 5 minutes catches changed sessions the hook missed. 
+
+- A session you work in gets vectors, made by a background process capped at 30% of the machine's CPU at low priority; an average session takes about 50 seconds. 
+- A session recalled during your work, in interactive or explicit modes, then gets vectors and summaries.
+
+**Summaries.** They state what the session was about and what each prompt achieved, so Haiku picks sessions and prompts by their meaning during the recall. 
+
+Three minutes after a turn ends with no new prompt, one batched Haiku call writes a summary for each finished prompt of the session and rewrites the session summary. Those summaries are used for sessions judgement during search.
+
+Until a session has summaries, Haiku judges it from excerpts. In explicit search, instead of the session summary it gets the session's first 3 prompts and its best-ranked message. Instead of a prompt's summary it gets Claude's longest reply, cut to 300 characters, after the prompt text. The best message is what the search matched; the longest reply is just the longest. If the answer was not in the longest reply, the prompt looks irrelevant to Haiku and is skipped. Summaries fix that.
+
+**What it costs.**
+
+| Work | CPU | Haiku Tokens |
+|---|---|---|
+| Initial keyword index | all cores, once | none |
+| Vectors | at most 30% of the machine, low priority | none |
+| Summaries | none | one call per session, ~12k Tok/call avg. |
+
+Haiku calls run through your Claude subscription. `/session-recall stats` reports the tokens and cost of the current month.
 
 ### How sessions are ranked
 
@@ -184,7 +219,7 @@ Explicit search over 30 candidates takes 8.4 to 12.4 s end to end, measured on 9
 In Claude Code:
 
 ```
-/plugin marketplace add IvanRublev/session-recall
+/plugin marketplace add IvanRublev/session-recall-90
 /plugin install session-recall-90@session-recall-90
 ```
 
@@ -212,8 +247,8 @@ Claude sees the same text in both modes.
 Clone the repository and run it as a local plugin:
 
 ```bash
-git clone https://github.com/IvanRublev/session-recall.git
-cd session-recall
+git clone https://github.com/IvanRublev/session-recall-90.git
+cd session-recall-90
 claude --plugin-dir .
 ```
 
@@ -318,7 +353,7 @@ Distributed under the MIT License. See `LICENSE` and `NOTICE`.
 
 Ivan Rublev - https://ivanrublev.com
 
-Project link: https://github.com/IvanRublev/session-recall. Found a bug? [File an issue](https://github.com/IvanRublev/session-recall/issues).
+Project link: https://github.com/IvanRublev/session-recall-90. Found a bug? [File an issue](https://github.com/IvanRublev/session-recall-90/issues).
 
 ## Acknowledgements
 
