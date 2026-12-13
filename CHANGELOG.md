@@ -9,14 +9,14 @@
 - Tell Claude at session start and on each switch whether interactive recall is on, so it runs `/session-recall <query>` itself when you ask about an earlier session and interactive recall is off (`a66d755`)
 - Replace a running background service of an older plugin version on the first call after an update, however slowly the old one shuts down (`a66d755`)
 - Restart a background service that does not answer within 5 seconds, so `/session-recall` commands reply while sessions wait in the index queue (`a66d755`)
-- Explain summaries and their token costs in the README and tighten the skill description (`bc1e208`)
+- Explain summaries and their token costs in the README and tighten the skill description (`ed19e80`)
 
 ### Added
 
-- Add search mode: after you type `/session-recall <query>`, Claude keeps searching earlier sessions for your following questions about them until you say "stop", and prints `session-recall: search mode is on.` and `session-recall: search mode is off.` (`a66d755`, `bc1e208`)
-- Skip the interactive search for a typed `/session-recall` command and while search mode is on, so the answer comes once from the skill (`30c034e`)
+- Add search mode: after you type `/session-recall <query>`, Claude keeps searching earlier sessions for your following questions about them until you say "stop", and prints `session-recall: search mode is on.` and `session-recall: search mode is off.` (`a66d755`, `ed19e80`)
+- Skip the interactive search for a typed `/session-recall` command and while search mode is on, so the answer comes once from the skill (`ed19e80`)
 - Add `PRIVACY.md` and `SECURITY.md`, linked from the README (`5e89b5f`)
-- Add README sections on running in print mode (`claude -p`) and on indexing and its resource use (`30c034e`)
+- Add README sections on running in print mode (`claude -p`) and on indexing and its resource use (`ed19e80`)
 
 ## [0.1.3] - 2026-12-05
 
