@@ -9,6 +9,7 @@
   "homepage": "https://github.com/IvanRublev/session-recall",
   "repository": "https://github.com/IvanRublev/session-recall",
   "license": "MIT",
+  "privacyPolicyUrl": "https://github.com/IvanRublev/session-recall/blob/master/PRIVACY.md",
   "keywords": ["session", "recall", "search", "history"],
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json"

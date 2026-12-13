@@ -45,6 +45,7 @@
   * [Installation](#installation)
   * [Run Locally](#run-locally)
 - [Usage](#usage)
+- [Privacy and Security](#privacy-and-security)
 - [Contributing](#contributing)
 - [License](#license)
 - [Contact](#contact)
@@ -300,6 +301,10 @@ Indexing
 
 Total Haiku $0.14 at API prices; on a subscription it counts against your plan quota.
 ```
+
+## Privacy and Security
+
+session-recall reads your session files and keeps its index in `~/.claude/session-recall/`. The text of your prompts and replies leaves the machine only in the Claude Haiku calls made through your own Claude Code login. [PRIVACY.md](PRIVACY.md) lists what is read, stored and sent. [SECURITY.md](SECURITY.md) tells how to report a vulnerability.
 
 ## Contributing
 
