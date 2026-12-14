@@ -10,6 +10,9 @@
   "repository": "https://github.com/IvanRublev/session-recall-90",
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/PRIVACY.md",
+  "documentationUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/README.md",
+  "supportUrl": "https://github.com/IvanRublev/session-recall-90/issues",
+  "termsOfServiceUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/TERMS.md",
   "keywords": ["session", "recall", "search", "history"],
   "skills": "./skills/"
 }
