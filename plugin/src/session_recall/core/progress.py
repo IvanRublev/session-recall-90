@@ -30,7 +30,7 @@ def left(seconds):
 class Status:
     """The short file the Monitor watches (`path`, from `SESSION_RECALL_SETUP_STATUS`; empty for none): one line per step or
     message, then only the latest progress line, each line set apart by an empty line. A progress line starts with the
-    step it belongs to, such as `2/5 `. The full text goes to the log."""
+    step it belongs to, such as `2/4 `. The full text goes to the log."""
 
     def __init__(self, path=""):
         self.path, self.lines, self.bar, self.prefix = path, [], None, ""

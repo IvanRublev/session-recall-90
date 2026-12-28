@@ -6,10 +6,10 @@ here=$(cd "${BASH_SOURCE[0]%/*}" 2>/dev/null && pwd) || exit 1
 
 # SESSION_RECALL_SETUP_STATUS: the short file the Monitor watches (design section 8, Setup); the full text stays in the log.
 status=${SESSION_RECALL_SETUP_STATUS:-}
-[ -n "$status" ] && echo "Step 1/5: build Python venv" >"$status"
+[ -n "$status" ] && echo "Step 1/4: build Python venv" >"$status"
 trap 'rc=$?; [ "$rc" -ne 0 ] && [ -n "$status" ] && ! grep -q "^Setup " "$status" && echo "Setup stopped. See the full log for the reason." >>"$status"' EXIT
 
-echo "Step 1/5: build Python venv"
+echo "Step 1/4: build Python venv"
 if ! sr_find_python; then
   echo "Python 3.9 or newer not found. Candidates tried:"
   sr_print_tried all

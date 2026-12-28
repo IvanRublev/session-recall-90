@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.8] - 2026-12-28
+
+### Changed
+
+- Run setup in four steps; it no longer touches the `hooks` key of `~/.claude/settings.json` (`842de80`)
+- Say in the README installation section to send the two `/plugin` commands as separate prompts (`842de80`)
+- Name the licence in the skill file with `license: MIT` (`69ec5fd`)
+
+### Added
+
+- Add an "Uninstall" section to the README: `/session-recall index off`, `/plugin uninstall`, `/plugin marketplace remove`, delete the data folder, reset `cleanupPeriodDays` (`842de80`)
+
+### Removed
+
+- Remove the `npx skills add` install, which could not run the plugin's scripts or register its hooks (`842de80`)
+
+### Fixed
+
+- Fix `NOTICE` naming a file path that does not exist (`842de80`)
+
 ## [0.1.7] - 2026-12-13
 
 ### Changed
@@ -44,6 +64,7 @@
 
 - Add the `session-recall` plugin: interactive recall puts an earlier session that answers your prompt into the chat, and `/session-recall <query>` searches on demand (`2709428`, `4ccf1d7`)
 
+[0.1.8]: https://github.com/IvanRublev/session-recall-90/compare/0.1.7...0.1.8
 [0.1.7]: https://github.com/IvanRublev/session-recall-90/compare/0.1.3...0.1.7
 [0.1.3]: https://github.com/IvanRublev/session-recall-90/compare/0.1.2...0.1.3
 [0.1.2]: https://github.com/IvanRublev/session-recall-90/compare/0.1.1...0.1.2

@@ -6,4 +6,3 @@ https://github.com/IvanRublev/session-recall-90
 
 This product includes code ported from PageIndex (MIT licence):
 Copyright (c) 2025 VectifyAI, https://github.com/VectifyAI/PageIndex
-The ported code is in src/session_recall/pageindex_tree.py.

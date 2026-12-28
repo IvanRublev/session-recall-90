@@ -12,7 +12,7 @@ from ...runtime import ipc, launch
 from ...vector import model
 from ...core.progress import Status, bar, left
 from ...core.paths import data_dir
-from .settings import hooks, retention
+from .settings import retention
 
 
 def _day(mtime):
@@ -157,19 +157,16 @@ def _run(out, status):
         if line.startswith(("━", "╸")):  # the bar lines; the file and checksum lines stay in the log
             status.progress(line)
 
-    step("Step 2/5: download embedding model")
+    step("Step 2/4: download embedding model")
     try:
         model.download(download_line)
     except model.ModelError as e:
         step("Setup stopped: %s" % e)
         return 1
-    step("Step 3/5: raise retention")
+    step("Step 3/4: raise retention")
     if not retention(out):
         return 1
-    step("Step 4/5: add hooks")
-    if not hooks(out):
-        return 1
-    step("Step 5/5: index sessions by keyword")
+    step("Step 4/4: index sessions by keyword")
     if not start_daemon(out):
         return 1
     finish()  # from here on the plugin is on and searches what is indexed; the history pass below may be stopped

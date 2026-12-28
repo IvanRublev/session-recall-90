@@ -32,7 +32,7 @@ class InstallTest(unittest.TestCase):
         self.lines = []
 
     def run_install(self, command=FAKE_PIP, expected=4):
-        (self.dir / "status").write_text("Step 1/5: build Python venv\n")
+        (self.dir / "status").write_text("Step 1/4: build Python venv\n")
         status = Status(str(self.dir / "status"))
         progress = deps.PackageProgress(self.lines.append, status, expected=expected)
         code = deps.install("req.txt", str(self.dir / "pip.log"), progress, command=command)
@@ -60,7 +60,7 @@ class InstallTest(unittest.TestCase):
         _, status = self.run_install()
         self.assertIn("Installing collected packages", (self.dir / "pip.log").read_text())
         self.assertEqual(
-            (self.dir / "status").read_text(), "Step 1/5: build Python venv\n\n1/5 " + self.lines[-1] + "\n"
+            (self.dir / "status").read_text(), "Step 1/4: build Python venv\n\n1/4 " + self.lines[-1] + "\n"
         )
 
     def test_a_failed_pip_returns_its_code_and_prints_no_100_percent(self):

@@ -31,7 +31,7 @@ class ProgressOutputTest(SetupCase):
             )
         self.addCleanup(setup.wait)
         wait_for(
-            lambda: "Step 1/5" in log.read_text() and "Step 2/5" in log.read_text()
+            lambda: "Step 1/4" in log.read_text() and "Step 2/4" in log.read_text()
         )  # the first lines are written before the Monitor starts
         skill = (REPO / "plugin" / "skills" / "session-recall" / "SKILL.md").read_text()
         command = (
@@ -66,11 +66,10 @@ class ProgressOutputTest(SetupCase):
         self.assertEqual(
             [ln for ln in short if ln.startswith("Step ")],
             [
-                "Step 1/5: build Python venv",
-                "Step 2/5: download embedding model",
-                "Step 3/5: raise retention",
-                "Step 4/5: add hooks",
-                "Step 5/5: index sessions by keyword",
+                "Step 1/4: build Python venv",
+                "Step 2/4: download embedding model",
+                "Step 3/4: raise retention",
+                "Step 4/4: index sessions by keyword",
             ],
         )
         self.assertTrue(short[-1].startswith("Setup finished."), short)
@@ -80,7 +79,6 @@ class ProgressOutputTest(SetupCase):
         self.assertEqual([ln for ln in short[1::2]], [""] * len(short[1::2]))  # every line is followed by an empty one
         for detail in (
             "sha256",
-            "Hooks: the plugin install registers them",
             "cleanupPeriodDays",
             "Using ",
             "Installed packages",
@@ -88,15 +86,14 @@ class ProgressOutputTest(SetupCase):
             self.assertNotIn(detail, "\n".join(short))
             self.assertIn(detail, log.read_text())
         text = "\n".join(lines)
-        self.assertEqual(lines[0], "Step 1/5: build Python venv")
+        self.assertEqual(lines[0], "Step 1/4: build Python venv")
         marks = [
-            r"^Step 1/5",
-            r"^Step 2/5",
+            r"^Step 1/4",
+            r"^Step 2/4",
             r"^Model source",
             r"^━*╸─* 100% · \d+/\d+ MB",
-            r"^Step 3/5",
-            r"^Step 4/5",
-            r"^Step 5/5",
+            r"^Step 3/4",
+            r"^Step 4/4",
             r"^Now the plugin indexes the previous 230 sessions",
             r"^Stop whenever",
             r"━*╸─* 100% · 230/230 sessions",
@@ -109,8 +106,9 @@ class ProgressOutputTest(SetupCase):
             "Setup finished. Search your earlier sessions now, for example: "
             "/session-recall where did we decide the retention period",
         )
-        for step in range(1, 6):
-            self.assertEqual(len([ln for ln in lines if ln.startswith("Step %d/5" % step)]), 1)
+        self.assertNotRegex(text, r"Hooks:|add hooks")
+        for step in range(1, 5):
+            self.assertEqual(len([ln for ln in lines if ln.startswith("Step %d/4" % step)]), 1)
         self.assertEqual(
             [int(m.group(1)) for ln in lines for m in [re.match(r"━*╸─* (\d+)% · \d+/\d+ MB", ln)] if m],
             list(range(5, 101, 5)),

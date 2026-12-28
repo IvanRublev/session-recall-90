@@ -225,14 +225,17 @@ Explicit search over 30 candidates takes 8.4 to 12.4 s end to end, measured on 9
 
 ### Installation
 
-In Claude Code:
+In Claude Code, send these two commands as two separate prompts:
 
 ```
 /plugin marketplace add IvanRublev/session-recall-90
+```
+
+```
 /plugin install session-recall-90@session-recall-90
 ```
 
-The plugin installs the skill and its hooks. To pick up new releases later, run `/plugin marketplace update session-recall-90`.
+The plugin install is the only supported install: ongoing indexing needs the hooks, and only the plugin install registers them. To pick up new releases later, run `/plugin marketplace update session-recall-90`.
 
 Then run `/reload-plugins` to load the plugin, and run setup once:
 
@@ -250,6 +253,10 @@ After setup, results reach Claude in two ways:
 - **Interactive mode:** a hook passes the result to Claude behind the scenes. It is not a chat message, and the plugin does not print it for you. The terminal does not print the result block, also when it arrives at the end of an answer.
 
 Claude sees the same text in both modes.
+
+### Uninstall
+
+To uninstall: run `/session-recall index off` first (it stops the daemon, and removing the plugin removes the command), then `/plugin uninstall session-recall-90@session-recall-90` and `/plugin marketplace remove session-recall-90`, delete `~/.claude/session-recall-90/` (index, venv, 547 MB model, logs), and set `cleanupPeriodDays` in `~/.claude/settings.json` back by hand (setup raised it to at least 9999).
 
 ### Run Locally
 

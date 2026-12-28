@@ -1,6 +1,6 @@
 {
   "name": "session-recall-90",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Recalls past relevant Claude Code sessions by meaning and keyword. While you type, it finds an earlier session that answers your prompt and gives it to Claude in the same turn (can be switched off). Search on demand with /session-recall to get dates, session ids, and excerpts. The index stays on your machine.",
   "author": {
     "name": "Ivan Rublev",
@@ -13,6 +13,5 @@
   "documentationUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/README.md",
   "supportUrl": "https://github.com/IvanRublev/session-recall-90/issues",
   "termsOfServiceUrl": "https://github.com/IvanRublev/session-recall-90/blob/master/TERMS.md",
-  "keywords": ["session", "recall", "search", "history"],
-  "skills": "./skills/"
+  "keywords": ["session", "recall", "search", "history"]
 }
