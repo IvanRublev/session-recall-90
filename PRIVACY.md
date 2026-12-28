@@ -16,7 +16,7 @@ Everything lives in `~/.claude/session-recall-90/` (`SESSION_RECALL_DATA` replac
 
 All of it stays on your machine until you delete it. Deleting the folder removes it; the next run rebuilds everything except the summaries. When you delete a session file, the next sweep removes that session from the index.
 
-Setup raises `cleanupPeriodDays` in `~/.claude/settings.json` to at least 9999, so Claude Code keeps the session files that recall points into. For an `npx skills add` install, setup also adds the plugin's hooks to that file.
+Setup raises `cleanupPeriodDays` in `~/.claude/settings.json` to at least 9999, so Claude Code keeps the session files that recall points into.
 
 ## What it sends
 

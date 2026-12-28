@@ -33,3 +33,5 @@
 - [x] [31](issues/31-agent-knows-the-interactive-recall-state-and-searches-when-it-is-off.md) The agent knows the interactive recall state and searches earlier sessions on its own when it is off
 - [x] [32](issues/32-agent-keeps-searching-earlier-sessions-after-a-user-search.md) The agent keeps searching earlier sessions after the user starts a search
 - [x] [33](issues/33-anthropic-plugin-evals-and-the-eval-hook-switch.md) Anthropic plugin evals run against the plugin, with hooks and indexing on in eval runs
+- [ ] [34](issues/34-drop-the-hooks-step-and-document-install-and-uninstall.md) Setup has four steps, and the README documents install and uninstall
+- [ ] [35](issues/35-skill-frontmatter-names-the-licence.md) The skill's frontmatter names its licence, and release 0.1.8
